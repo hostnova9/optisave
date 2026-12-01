@@ -1,0 +1,55 @@
+services:
+  - type: web
+    name: hostnova-web
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev --no-audit --no-fund
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_URL
+        value: https://hostnova.world
+      - key: DATABASE_URL
+        sync: false
+      - key: HOSTNOVA_NEON_ECO_MODE
+        value: 'true'
+      - key: DATABASE_SSL
+        value: 'true'
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: DYNADOT_MODE
+        value: live
+      - key: DYNADOT_API_KEY
+        sync: false
+      - key: DYNADOT_SECRET_KEY
+        sync: false
+      - key: DOMAIN_PAYMENT_PROVIDER
+        value: oxapay
+      - key: OXAPAY_MERCHANT_API_KEY
+        sync: false
+      - key: NOWPAYMENTS_API_KEY
+        sync: false
+      - key: NOWPAYMENTS_IPN_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: HostNova <verify@hostnova.world>
+      - key: EMAIL_OTP_SIGNING_KEY
+        sync: false
+      - key: EMAIL_OTP_ENABLED
+        value: 'false'
+      - key: ENABLE_DOMAIN_ORDERS
+        value: 'false'
+      - key: ENABLE_DOMAIN_LIVE_REGISTRATION
+        value: 'false'
+      - key: ENABLE_DIRECT_CPANEL_PAYMENTS
+        value: 'false'
+      - key: ENABLE_LEGACY_HOSTING_CHECKOUT
+        value: 'false'
+      - key: MANUAL_CPANEL_SECRET_KEY
+        sync: false

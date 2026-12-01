@@ -1,27 +1,25 @@
 {
-  "name": "optisave",
-  "version": "1.73.0-cloud-preview",
+  "name": "hostnova-reseller-starter",
+  "version": "5.47.0",
+  "description": "HostNova v5.47 Neon Saver: lower idle DB polling with preserved OxaPay/Dynadot and Message Centre",
   "private": true,
-  "scripts": {
-    "build": "node scripts/build-public.js",
-    "deploy": "npm run build && npx --yes wrangler@4 deploy",
-    "dev": "npm run build && npx --yes wrangler@4 dev",
-    "check:bundle": "npm run build && npx --yes wrangler@4 deploy --dry-run",
-    "db:init": "node server/init-db.js",
-    "admin:init": "node server/init-admin.js",
-    "test:readiness": "node server/readiness-test.js",
-    "test:pilot": "node server/payment-mode-test.js",
-    "test:cloud": "node scripts/test-cloud.js"
-  },
   "engines": {
     "node": ">=20"
   },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "admin:create": "node scripts/create-admin.js",
+    "test": "node --test",
+    "admin:setup": "node scripts/setup-admin.js",
+    "admin:check": "node scripts/check-admin.js",
+    "launch:check": "node scripts/check-launch.js"
+  },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.21.1",
-    "jsonwebtoken": "^9.0.2",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
     "pg": "^8.13.1"
   }
 }

@@ -1,0 +1,1 @@
+SECURITY: The user-provided ZIP contained a private .env with credentials. This new ZIP does NOT contain that file. Rotate exposed database/API secrets before deploying to GitHub or Render. Keep your owner password hash and cPanel encryption secret in private environment variables. Retain any previously used MANUAL_CPANEL_SECRET_KEY to decrypt existing customer credentials.
