@@ -1,0 +1,5 @@
+'use strict';const t=require('node:test');const a=require('node:assert/strict');const crypto=require('node:crypto');const m=require('../lib/manual-cpanel');
+t('requested names are sensible',()=>{a.equal(m.cleanDesiredName('My-Brand.COM'),'my-brand.com');a.equal(m.cleanDesiredName('foo bar'),null);a.equal(m.cleanDesiredName('foo..org'),null);});
+t('wallet addresses must match selected chain',()=>{const eth='0x'+'A'.repeat(40);a.equal(m.validWalletAddress('ETH',eth),true);a.equal(m.validWalletAddress('USDT_TRC20',eth),false);a.equal(m.validWalletAddress('ETH','localhost:3000'),false);});
+t('encrypted one-time credentials round trip',()=>{const key=crypto.randomBytes(32);const x=m.encryptPass('one-time-password-456',key);a.ok(!x.includes('one-time-password'));a.equal(m.decryptPass(x,key),'one-time-password-456');a.throws(()=>m.decryptPass(x,crypto.randomBytes(32)));});
+t('coin amounts and transaction hashes validated',()=>{a.equal(m.validCoinAmount('0.006504'),true);a.equal(m.validCoinAmount('0'),false);a.equal(m.validTxHash('A'.repeat(64)),true);a.equal(m.validTxHash('abc'),false);});

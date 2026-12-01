@@ -1,0 +1,64 @@
+'use strict';
+const {test}=require('node:test'), assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..');
+const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+const server=fs.readFileSync(path.join(root,'server.js'),'utf8');
+const telegram= require('../lib/cpanel-telegram');
+const email=require('../lib/transactional-email');
+const start=app.indexOf('function manualCpanelAdmin(){'),end=app.indexOf('function hostingPage()',start);
+assert.ok(start>=0 && end>start);
+const render = new Function('state','esc','fmt','date','adminEventTime','adminTimeText','cpanelStatus',app.slice(start,end)+';return manualCpanelAdmin();');
+const esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const sample=(status,id='aaa')=>({id,status,desired_name:'example.net',customer_name:'Ada',customer_email:'ada@example.com',plan_id:'bulletproof',usd_cents:3000,invoice_reference:'HNC-TEST',provider_status:'confirmed_direct',cpanel_url:'https://server.example.com:2083',cpanel_username:'adaweb',created_at:'2026-10-25T00:00:00Z'});
+const view=(orders,id=null,filter='all')=>render({manualAdmin:{orders,delivery_enabled:true,telegram:{configured:false}},adminCpanelEditingId:id,adminCpanelFilter:filter},esc,x=>'$'+(x/100).toFixed(2),x=>String(x||''),(dt,label)=>`<small>${esc(label)}: ${esc(dt||'—')}</small>`,dt=>String(dt||'—'),x=>`<span class="pill">${esc(x.status)}</span>`);
+test('delivered service displays as compact row with Manage and no credential form by default',()=>{
+  const html=view([sample('active')]);
+  assert.match(html,/hn-cpanel-completed-row/);
+  assert.match(html,/>Manage →<\/button>/);
+  assert.match(html,/ada@example.com/);
+  assert.doesNotMatch(html,/data-form="manual-deliver"/);
+  assert.doesNotMatch(html,/Receiving address/);
+});
+test('Manage expands only the selected active service; password can be left blank',()=>{
+  const html=view([sample('active','aaa'),sample('active','bbb')],'aaa');
+  assert.match(html,/hn-cpanel-editor-aaa/);
+  assert.doesNotMatch(html,/id="hn-cpanel-editor-bbb"/);
+  assert.match(html,/Leave blank to keep existing password/);
+  assert.match(html,/data-form="manual-deliver" data-id="aaa"/);
+  assert.doesNotMatch(html,/type="password" required/);
+  assert.match(html,/Save cPanel changes/);
+});
+test('pending payment and pending activation are compact and accessible through Manage',()=>{
+  const orders=[sample('awaiting_payment','a'),sample('pending','b')];
+  const closed=view(orders);
+  assert.match(closed,/data-filter="unpaid"/);
+  assert.match(closed,/Manage →/);
+  assert.doesNotMatch(closed,/Confirm payment · move to Pending/);
+  assert.doesNotMatch(closed,/Activate service & deliver access/);
+  const unpaid=view(orders,'a','unpaid');
+  assert.match(unpaid,/Confirm payment · move to Pending/);
+  assert.doesNotMatch(unpaid,/Activate service & deliver access/);
+  const pending=view(orders,'b','action');
+  assert.match(pending,/Activate service & deliver access/);
+  assert.match(pending,/Temporary password \(encrypted; displayed once\)/);
+  assert.doesNotMatch(pending,/Confirm payment · move to Pending/);
+});
+test('active updates preserve encrypted secret, claimed state and original delivery date unless rotated',()=>{
+  assert.match(server,/if\(!wasActive && !encrypted\)throw bad/);
+  assert.match(server,/secret_ciphertext=COALESCE\(\$4::text,secret_ciphertext\)/);
+  assert.match(server,/password_claimed_at=CASE WHEN \$4::text IS NULL THEN password_claimed_at ELSE NULL END/);
+  assert.match(server,/delivered_at=COALESCE\(delivered_at,now\(\)\)/);
+  assert.match(server,/wasActive && before\.rows\[0\]\.cpanel_url===url/);
+  assert.match(server,/encrypted=password \? manual\.encryptPass\(password,deliveryKey\(\)\) : null/);
+  assert.match(server,/WHERE id=\$1 AND status IN \('pending','active','waitlist','ready'\)/);
+});
+test('each real access edit notifies customer without exposing the temporary password',()=>{
+  assert.match(server,/event==='cpanel_access_updated'\?`\$\{event\}\/\$\{orderId\}\/\$\{crypto\.randomUUID\(\)\}`/);
+  assert.match(server,/queueCpanelEventNotification\(c,req\.params\.id,notification/);
+  assert.match(telegram.buildMessage('updated',{invoice_reference:'ID',plan_id:'bulletproof'}),/ACCESS UPDATED/);
+  const out=email.renderMail('cpanel_access_updated',{desired_name:'example.net',cpanel_url:'https://server.example.com:2083',cpanel_username:'adaweb',temporary_password:'DO_NOT_EMAIL_ME'});
+  assert.match(out.text,/login details/i);
+  assert.match(out.text,/adaweb/);
+  assert.doesNotMatch(out.text,/DO_NOT_EMAIL_ME/);
+  assert.doesNotMatch(out.html,/DO_NOT_EMAIL_ME/);
+});
