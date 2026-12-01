@@ -2443,21 +2443,13 @@ main,.main-content,.dashboard-main{background:transparent!important}
 /* v1.58 branded admin broadcasts */
 .notification-item.notification-broadcast{display:block;padding:0;background:#fff;border-bottom:1px solid #e9eff6}.notification-item.notification-broadcast.unread{background:#f8fbff}.notification-brandbar{display:flex;align-items:center;gap:9px;padding:10px 12px;background:linear-gradient(135deg,#071a4b,#1269e8);color:#fff}.notification-brandbar img{width:34px;height:34px;border-radius:9px;object-fit:cover;border:1px solid rgba(255,255,255,.2)}.notification-brandbar div{display:flex;flex-direction:column;min-width:0}.notification-brandbar b{font-size:11px;line-height:1.1}.notification-brandbar span{font-size:7px;font-weight:800;letter-spacing:.08em;opacity:.8;margin-top:3px}.notification-broadcast .notification-copy{padding:12px 13px 13px}.notification-broadcast .notification-copy>b{font-size:12px;color:#12375d}.notification-broadcast .notification-copy em{display:block;margin-top:3px;color:#58748f;font-size:9px;font-style:normal;font-weight:700}.notification-broadcast .notification-copy p{font-size:10px;line-height:1.55;margin:7px 0;color:#61778d;white-space:pre-wrap}.notification-broadcast .notification-copy small{display:block}.notification-cta{border:0;background:#1769c2;color:#fff;border-radius:9px;padding:8px 10px;font-size:9px;font-weight:800;margin-top:9px;cursor:pointer}.notification-broadcast.warning .notification-brandbar,.notification-broadcast.important .notification-brandbar{background:linear-gradient(135deg,#5a3000,#d58a00)}.notification-broadcast.security .notification-brandbar{background:linear-gradient(135deg,#2c1657,#6d48be)}.notification-broadcast.promo .notification-brandbar{background:linear-gradient(135deg,#07533f,#0b9f78)}
 
-/* v1.74.1 full-width mobile navigation */
-.sidebar .sidebar-header{position:relative!important;padding-right:60px!important}
-.sidebar .sidebar-close{position:absolute;right:14px;top:14px;width:40px;height:40px;border:1px solid #d6eaf8;border-radius:12px;background:#e7f5ff;color:#123e64;font-size:22px;cursor:pointer;display:grid;place-items:center;z-index:2}
-.sidebar .sidebar-menu a{font-weight:750!important;font-size:15px!important;min-height:48px!important;flex-shrink:0!important;box-sizing:border-box!important;width:100%!important}
-.sidebar .sidebar-menu a span{font-weight:750!important;white-space:normal!important}
-.sidebar .sidebar-menu{overflow-y:auto!important;overscroll-behavior:contain;min-height:0!important}
+/* v1.74.2 compact drawer */
 @media(max-width:768px){
-.sidebar{width:100%!important;max-width:100%!important;left:-100%!important;border-radius:0!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important}
-.sidebar.active{left:0!important}
-.sidebar .sidebar-header{padding:14px 16px 10px!important}
-.sidebar .sidebar-header h2{margin-right:52px!important}
-.sidebar .sidebar-profile-card{padding:8px!important;margin-top:8px!important}
-.sidebar .sidebar-menu{padding:10px 14px!important;gap:4px!important;flex:1 1 auto!important}
-.sidebar .sidebar-menu a{font-size:16px!important;min-height:48px!important;padding:8px 12px!important;gap:14px!important}
-.sidebar .sidebar-menu a i{width:34px!important;height:34px!important;min-width:34px!important;font-size:16px!important}
-.sidebar .sidebar-footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))!important;flex:0 0 auto!important}
-.sidebar .sidebar-footer .logout-btn{font-size:16px!important;font-weight:750!important;min-height:46px!important;width:100%!important}
+.sidebar{width:66vw!important;max-width:300px!important;left:-100%!important;border-radius:0 22px 22px 0!important;height:100dvh!important;display:flex!important;flex-direction:column!important}
+.sidebar.active{left:0!important}.sidebar .sidebar-close{display:none!important}
+.sidebar .sidebar-menu{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:7px 10px!important;gap:2px!important}
+.sidebar .sidebar-menu a{width:100%!important;min-height:40px!important;padding:6px 8px!important;gap:9px!important;font-size:clamp(12px,3.7vw,15px)!important;font-weight:700!important;flex-shrink:0!important}
+.sidebar .sidebar-menu a span{white-space:normal!important;overflow-wrap:anywhere;font-weight:700!important;line-height:1.2!important}
+.sidebar .sidebar-menu a i{width:28px!important;height:28px!important;min-width:28px!important;font-size:13px!important}
+.sidebar .sidebar-footer{flex:0 0 auto!important}.sidebar .sidebar-header{padding:12px 14px 8px!important}
 }
