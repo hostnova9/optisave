@@ -320,3 +320,6 @@ CREATE TABLE IF NOT EXISTS admin_activity (
 CREATE INDEX IF NOT EXISTS idx_admin_activity_created ON admin_activity(created_at DESC);
 
 CREATE TABLE IF NOT EXISTS sponsored_requests(id BIGSERIAL PRIMARY KEY,sponsor_id BIGINT NOT NULL REFERENCES users(id),beneficiary_id BIGINT NOT NULL REFERENCES users(id),terms JSONB NOT NULL,status TEXT NOT NULL DEFAULT 'pending',plan_id BIGINT REFERENCES plans(id),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),CHECK(sponsor_id<>beneficiary_id));
+CREATE TABLE IF NOT EXISTS opti_ai_settings(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),enabled boolean NOT NULL DEFAULT true);
+INSERT INTO opti_ai_settings(singleton) VALUES(true) ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS opti_ai_usage(day date NOT NULL,user_id bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,calls integer NOT NULL DEFAULT 0,PRIMARY KEY(day,user_id));
