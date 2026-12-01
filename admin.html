@@ -37,6 +37,11 @@
     <a href="#teamAccess"><i class="fa-solid fa-user-shield"></i><span>Team Access</span></a>
     <a href="#accountSettings"><i class="fa-solid fa-key"></i><span>My Password</span></a>
 
+    <div class="admin-nav-label">Financial Oversight</div>
+    <a href="#financialMonitor" hidden><i class="fa-solid fa-chart-line"></i><span>Financial Engine</span></a>
+    <a href="#allocationMonitor" hidden><i class="fa-solid fa-clock"></i><span>Allocation & KoloPocket</span></a>
+    <a href="#sponsorMonitor" hidden><i class="fa-solid fa-hand-holding-heart"></i><span>Sponsored Plans</span></a>
+    <a href="#auditMonitor" hidden><i class="fa-solid fa-shield"></i><span>Audit Logs</span></a>
     <div class="admin-nav-label">System</div>
     <a href="#testing"><i class="fa-solid fa-flask"></i><span>Testing Tools</span></a>
   </nav>
@@ -53,6 +58,10 @@
     <div class="admin-badge"><span></span> Development</div>
   </header>
 
+<section id="financialMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Financial Engine</h2><p>Database balances, portfolio and scheduler health. Test funds only.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
+<section id="allocationMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Allocation & KoloPocket</h2><p>Latest 100 allocation and pocket records.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
+<section id="sponsorMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Sponsored Plans</h2><p>Latest 100 sponsorship requests.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
+<section id="auditMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Audit Logs</h2><p>Latest 100 existing staff activity records.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
   <section id="overview" class="admin-section active-section">
     <div class="section-heading"><div><h2>Overview</h2><p>Live authenticated data from PostgreSQL.</p></div><button class="secondary-admin-btn" id="refreshAdmin"><i class="fa-solid fa-rotate"></i> Refresh</button></div>
     <div class="admin-stats">
@@ -405,5 +414,5 @@
 <script src="js/admin.js?v=1.72"></script>
 <script src="js/admin-mailer.js?v=1.72"></script>
 <script src="js/admin-fincra.js?v=1.72"></script>
-<script src="js/admin-ai.js?v=1.74.8"></script></body>
+<script src="js/admin-ai.js?v=1.74.8"></script><script src="js/admin-monitor.js?v=1.74.9"></script></body>
 </html>
