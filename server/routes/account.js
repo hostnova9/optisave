@@ -253,6 +253,20 @@ function planMeta(p){return p.metadata&&typeof p.metadata==="object"?{...p.metad
 function halfPoint(p){const a=new Date(p.start_at||p.created_at),b=new Date(p.maturity_at||a);return new Date(a.getTime()+Math.max(0,b-a)/2)}
 function planActions(p){const m=planMeta(p),now=Date.now(),half=halfPoint(p),locked=Number(p.remaining_locked||0);const dailyTotal=Math.max(1,Number(p.schedule_total_events||m.duration||1)),dailyHalf=Math.ceil(dailyTotal/2),done=Math.max(Number(p.schedule_completed_events||0),Number(m.completedDays||0));return {emergency:{used:!!p.emergency_used,eligible:p.status==="active"&&!p.emergency_used&&!m.disableEmergencyWithdrawal&&["lock","allocation"].includes(p.plan_type)&&now>=half.getTime()&&locked>0,eligibleAt:half.toISOString(),amount:Math.round(locked*.5*100)/100},conversion:{used:!!p.allocation_converted||p.plan_type!=="lock",eligible:p.plan_type==="lock"&&!p.allocation_converted&&!p.emergency_used&&locked>0,amount:Math.round(locked*.5*100)/100},dailyEarlyAccess:{used:!!p.daily_early_access_used,eligible:p.plan_type==="daily"&&!p.daily_early_access_used&&done>=dailyHalf&&Number(p.saved_amount)>0,requiredDays:dailyHalf,completedDays:done,amount:Math.round(Number(p.saved_amount||0)*.5*100)/100}}}
 r.get("/plans/:id/actions",async(req,res,next)=>{try{const p=(await db.query("SELECT * FROM plans WHERE id=$1 AND user_id=$2",[req.params.id,req.user.sub])).rows[0];if(!p)return res.status(404).json({error:"Plan not found"});res.json({actions:planActions(p)})}catch(e){next(e)}});
+r.post('/plans/:id/allocation-pause',async(req,res,next)=>{
+ const c=await db.pool.connect();try{await c.query('BEGIN');
+ const p=(await c.query("SELECT * FROM plans WHERE id=$1 AND plan_type='allocation' AND status='active' FOR UPDATE",[req.params.id])).rows[0];
+ const m=p&&planMeta(p);let allowed=p&&!m.sponsored&&String(p.user_id)===String(req.user.sub);
+ if(p&&m.sponsored)allowed=!!(await c.query("SELECT 1 FROM sponsored_requests WHERE plan_id=$1 AND sponsor_id=$2 AND status='funded'",[p.id,req.user.sub])).rows[0];
+ if(!allowed||m.allocationsDisabled||new Date(p.maturity_at)<=new Date()||Number(p.allocation_remaining)<=0)throw Object.assign(Error('Allocation not available'),{status:409});
+ if(typeof req.body.paused!=='boolean')throw Object.assign(Error('Invalid pause state'),{status:400});
+ const paused=req.body.paused,now=new Date().toISOString();
+ if(!!m.allocationPaused!==paused){const intervals=m.pauseIntervals||[];if(paused)intervals.push({start:now});else if(intervals.length)intervals[intervals.length-1].end=now;
+ m.pauseIntervals=intervals;m.allocationPaused=paused;
+ await c.query('UPDATE plans SET metadata=$1,updated_at=NOW() WHERE id=$2',[JSON.stringify(m),p.id]);
+ for(const uid of new Set([String(p.user_id),String(req.user.sub)]))await c.query("INSERT INTO notifications(user_id,title,message,action_url) VALUES($1,$2,$3,'allocation-center.html')",[uid,paused?'Allocation paused':'Allocation resumed','Original maturity date is unchanged. Paused releases remain locked until maturity.']);}
+ await c.query('COMMIT');res.json({ok:true,paused});
+ }catch(e){await c.query('ROLLBACK').catch(()=>{});if(e.status)return res.status(e.status).json({error:e.message});next(e)}finally{c.release()}});
 r.post("/plans/:id/emergency-withdraw",async(req,res,next)=>{
  const c=await db.pool.connect();
  try{

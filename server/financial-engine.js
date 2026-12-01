@@ -100,7 +100,9 @@ async function processAllocation(c,p,w,now,m){
   if(p.exclude_weekends&&isWeekendYMD(date)){due=nextDay(due,true);continue}
   // The final scheduled release absorbs any rounding remainder so the allocation pool
   // reaches exactly zero instead of leaving a few kobo for maturity.
-  const amount=done+1>=total?remain:Math.min(remain,base),stamp=date,r=ref('ALLOC',p.id,stamp);
+  const skipped=(m.pauseIntervals||[]).some(i=>+due>=+new Date(i.start)&&(!i.end||+due<+new Date(i.end)));
+  if(skipped){m.skippedAllocationEvents=Number(m.skippedAllocationEvents||0)+1;done++;due=done<total?nextAllocationEvent(due,frequency,p.exclude_weekends):null;continue;}
+  const amount=done+1>=total&&!m.skippedAllocationEvents?remain:Math.min(remain,base),stamp=date,r=ref('ALLOC',p.id,stamp);
   let tx=(await c.query('SELECT id FROM transactions WHERE reference=$1',[r])).rows[0];
   if(!tx){
    const before={...w};
@@ -151,7 +153,7 @@ async function repairSchedules(){
   let current=atFive(p.next_event_at),changed=false;
   if(p.exclude_weekends&&isWeekendYMD(lagosYMD(current))){current=nextDay(current,true);changed=true}
   const m=meta(p),untouched=Number(p.schedule_completed_events||0)===0&&Number(m.processedDays||0)===0&&!(p.plan_type==='daily'?p.has_daily_history:p.has_allocation_history);
-  if(untouched){
+  if(untouched&&!m.pauseIntervals?.length){
    const created=new Date(p.created_at||Date.now()),expected=firstFutureFive(p.start_at||p.created_at,!!p.exclude_weekends,created);
    if(expected&&expected<current){current=expected;changed=true}
   }
