@@ -10,6 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
     ==========================================*/
 
     const sidebar = document.getElementById("sidebar");
+    const nav = sidebar?.querySelector(".sidebar-menu");
+    if(nav) for(const [url,label,icon] of [["create-plan.html","Create Plan","fa-plus"],["kolopocket.html","KoloPocket","fa-piggy-bank"],["sponsored-allocation.html","Sponsored Allocation","fa-hand-holding-heart"]]){if(!nav.querySelector(`a[href="${url}"]`)){const a=document.createElement("a");a.href=url;a.innerHTML=`<i class="fa-solid ${icon}"></i><span>${label}</span>`;nav.append(a);}}
     const overlay = document.getElementById("overlay");
     const menuBtn = document.getElementById("menuBtn");
     const logoutBtn = document.getElementById("logoutBtn");

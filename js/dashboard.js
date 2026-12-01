@@ -334,7 +334,7 @@
             const balance = numberValue(wallet.balance);
 
             if (availableBalance) {
-                availableBalance.textContent = money(balance);
+                availableBalance.textContent = sessionStorage.getItem("optiBalanceHidden") !== "false" ? "₦ ••••••••" : money(balance);
             }
 
             if (availableInfo) {
@@ -612,7 +612,10 @@
             const allocation = getNextAllocationPlan(plans);
             const daily = getNextDailyPlan(plans);
 
-            // Lock & Allocation owns this card whenever one exists.
+            countdownCard.hidden = !allocation && !daily;
+            countdownCard.style.display = !allocation && !daily ? "none" : "";
+            const extra = document.getElementById("dailyExtra174");
+            if(extra){extra.hidden=!(allocation&&daily);extra.textContent=allocation&&daily?"Next daily saving: "+(daily.next>new Date()?formatDuration(daily.next-new Date()):"Awaiting scheduled job"):"";}
             if (allocation) {
                 countdownCard.classList.remove("no-allocation","processing");
                 const plan=allocation.plan,next=allocation.next,diff=next-new Date();
@@ -620,7 +623,7 @@
                 if (allocationCardTitle) allocationCardTitle.textContent="Next Allocation";
                 const scheduleLabel=document.getElementById("scheduleCountdownLabel");
                 if(scheduleLabel) scheduleLabel.textContent="NEXT RELEASE IN";
-                if (allocationCountdown) allocationCountdown.textContent=diff>0?formatDuration(diff):"Processing...";
+                if (allocationCountdown) allocationCountdown.textContent=diff>0?formatDuration(diff):"Awaiting scheduled release";
                 if (allocationDay) allocationDay.textContent="NEXT RELEASE • "+formatDateTime(next);
                 if (diff<=0) countdownCard.classList.add("processing");
                 return;
@@ -828,6 +831,7 @@
             const active=plans.filter(isActive), allocation=active.find(isAllocationPlan), daily=active.find(isDailyPlan);
             const notices=typeof getNotifications==="function"?getNotifications().filter(n=>!n.read).slice(0,3):[];
             const slides=[
+                {title:"🎯 KoloPocket",message:"Made a sale today? Put a little aside towards your next business goal.",label:"Explore KoloPocket",url:"kolopocket.html"},
                 {title:"💙 Save with purpose",message:"Explore a savings style that fits your goal. Start small, stay consistent and let your progress build over time.",label:"Explore Plans",url:"create-plan.html"},
                 {title:"🐷 Build a Daily Savings habit",message:"Choose an amount and schedule that works for you, then keep your saving habit moving one eligible day at a time.",label:"Daily Savings",url:"daily-saving.html"},
                 {title:"🔒 Give your goal some protection",message:"Lock Only helps you separate money from everyday spending until your chosen maturity date.",label:"Lock Savings",url:"create-plan.html"},
