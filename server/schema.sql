@@ -318,3 +318,5 @@ CREATE TABLE IF NOT EXISTS admin_activity (
  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_admin_activity_created ON admin_activity(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS sponsored_requests(id BIGSERIAL PRIMARY KEY,sponsor_id BIGINT NOT NULL REFERENCES users(id),beneficiary_id BIGINT NOT NULL REFERENCES users(id),terms JSONB NOT NULL,status TEXT NOT NULL DEFAULT 'pending',plan_id BIGINT REFERENCES plans(id),created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),CHECK(sponsor_id<>beneficiary_id));
