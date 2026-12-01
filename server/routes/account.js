@@ -1,4 +1,4 @@
-const r=require("express").Router(),db=require("../db"),auth=require("../middleware/auth"),crypto=require("crypto"),bcrypt=require("bcryptjs");
+const r=require("express").Router(),db=require("../db"),auth=require("../middleware/auth"),crypto=require("crypto"),bcrypt=require("../customer-credentials");
 const ledger=require("../ledger"),idem=require("../idempotency"),paymentMode=require("../payment-mode");
 const schedule=require("../schedule");
 const {lagosYMD,addYMD,lagosAt,isWeekendYMD,atFive,nextDay:nextSavingDay,firstEligibleYMD,nextEligibleYMD,firstEligibleFive,firstFutureFive,normalizeFrequency,nextAllocationEvent,countAllocationEvents,finalSavingDate}=schedule;
