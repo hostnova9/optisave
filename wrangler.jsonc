@@ -17,5 +17,6 @@
   },
   "triggers": {"crons":["* * * * *"]},
   "observability": {"enabled":true},
+  "ai":{"binding":"AI"},
   "keep_vars":true
 }
