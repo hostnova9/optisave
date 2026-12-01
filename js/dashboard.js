@@ -498,7 +498,7 @@
         }
 
         function getAllocationNextRelease(plan) {
-            if (getRemainingAllocation(plan) <= 0) return null;
+            if (plan.allocationPaused || getRemainingAllocation(plan) <= 0) return null;
 
             // PostgreSQL next_event_at is the single source of truth. The dashboard
             // must not reconstruct a different time from createdAt/startAt.
