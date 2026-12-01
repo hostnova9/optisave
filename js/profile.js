@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
  const $=id=>document.getElementById(id),bind=(id,url)=>{const e=$(id);if(e)e.onclick=()=>location.href=url};
  bind("personalInfo","personal-information.html");bind("bankInfo","bank-information.html");bind("kycVerification","kyc.html");bind("security","security.html");bind("notifications","notifications.html");bind("helpSupport","help-support.html");bind("aboutApp","about-optisave.html");
  $("backBtn")?.addEventListener("click",()=>location.href="dashboard.html");
- $("logoutBtn")?.addEventListener("click",()=>{if(confirm("Are you sure you want to logout?"))OptiSaveAPI.logout()});
+ $("logoutBtn")?.addEventListener("click",async()=>{if(await window.optiConfirm("Are you sure you want to logout?"))OptiSaveAPI.logout()});
  try{
    const d=await OptiSaveAPI.profile(),u=d.profile||{},k=d.kyc||{};
    $("userName").textContent=u.full_name||"OptiSave User";

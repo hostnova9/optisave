@@ -153,9 +153,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if(logoutBtn){
 
-        logoutBtn.addEventListener("click", function(){
+        logoutBtn.addEventListener("click", async function(){
 
-            const answer = confirm(
+            const answer = await window.optiConfirm(
                 "Are you sure you want to logout?"
             );
 
