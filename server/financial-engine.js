@@ -155,7 +155,7 @@ async function repairSchedules(){
    const created=new Date(p.created_at||Date.now()),expected=firstFutureFive(p.start_at||p.created_at,!!p.exclude_weekends,created);
    if(expected&&expected<current){current=expected;changed=true}
   }
-  if(changed)await db.query('UPDATE plans SET next_event_at=$1,metadata=metadata||$2::jsonb,updated_at=NOW() WHERE id=$3',[current,JSON.stringify(p.plan_type==='allocation'?{nextAllocationDate:current.toISOString()}:{nextDebitDate:current.toISOString()}),p.id]);
+  if(changed)await db.query('UPDATE plans SET next_event_at=$1,metadata=metadata||$2::jsonb,updated_at=NOW() WHERE id=$3 AND next_event_at=$4',[current,JSON.stringify(p.plan_type==='allocation'?{nextAllocationDate:current.toISOString()}:{nextDebitDate:current.toISOString()}),p.id,p.next_event_at]);
  }
  return q.rowCount;
 }
@@ -169,7 +169,7 @@ async function run(options={}){
  await engineState({last_started_at:new Date(),last_checked_count:0,last_processed_count:0,last_error_count:0,last_error:null});
  try{
   for(let batch=0;batch<maxBatches;batch++){
-   const q=await db.query("SELECT id FROM plans WHERE status='active' AND ((maturity_at IS NOT NULL AND maturity_at<=NOW()) OR (next_event_at IS NOT NULL AND next_event_at<=NOW())) ORDER BY COALESCE(next_event_at,maturity_at) LIMIT $1",[batchSize]);
+   const q=await db.query("SELECT id FROM plans WHERE status='active' AND ((maturity_at IS NOT NULL AND maturity_at<=NOW()) OR (next_event_at IS NOT NULL AND next_event_at<=NOW())) AND NOT (id = ANY($2::bigint[])) ORDER BY COALESCE(next_event_at,maturity_at) LIMIT $1",[batchSize,[...seen]]);
    const rows=q.rows.filter(row=>!seen.has(String(row.id)));if(!rows.length)break;
    for(const row of rows){
     seen.add(String(row.id));checked++;
