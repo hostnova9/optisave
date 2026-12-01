@@ -1,0 +1,19 @@
+HOSTNOVA v4.7 — ADMIN CENTRE + TELEGRAM SUPPORT
+=============================================
+
+1. Extract this WHOLE folder into a new Windows folder. Keep your old folder until this version is verified.
+2. Do NOT upload your .env to GitHub. Make .env by copying .env.example, then add your CURRENT rotated Neon DATABASE_URL and Dynadot settings. Never reuse credentials exposed in screenshots.
+3. IMPORTANT: To access Admin Centre, run SETUP-HOSTNOVA-ADMIN.bat on your own Windows PC. It asks for your existing HostNova email and password and promotes that existing account, or creates a separate administrator if no account exists. It will not display your password.
+4. Start the website with OPEN-HOSTNOVA-ON-WINDOWS.bat. Sign out and sign in again with the admin account.
+5. Open http://localhost:3000/#/admin (Admin Centre). Open http://localhost:3000/#/support to reply to customer tickets.
+
+OPTIONAL PRIVATE TELEGRAM TICKET CONTROL
+In .env configure:
+ MANUAL_CPANEL_TELEGRAM_BOT_TOKEN=your_token
+ TELEGRAM_SUPPORT_ENABLED=true
+ TELEGRAM_SUPPORT_CHAT_ID=your_PERSONAL_PRIVATE_chat_id
+ TELEGRAM_SUPPORT_ADMIN_EMAIL=the_admin_email_you_set_up
+
+Your support bot must be in a PRIVATE one-to-one chat with YOU, never an open Telegram group. If the same bot has a webhook or another app is polling it, commands cannot work concurrently. Start only one HostNova server polling this token. In Telegram type /help, /tickets, /ticket CODE, /reply CODE your message, /resolve CODE, /orders, /stats. Telegram replies appear in customer web support tickets automatically. Payment verification, wallet changes, cPanel credentials and domain buying are deliberately WEB-ADMIN-ONLY.
+
+See ADMIN-CENTRE-SETUP.md and README.md for the full instructions. Live domain purchases and live payments are not enabled by this update.

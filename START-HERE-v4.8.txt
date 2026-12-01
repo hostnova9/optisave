@@ -1,0 +1,20 @@
+HOSTNOVA v4.8 — WINDOWS SETUP
+
+1. Extract this entire zip into its OWN new folder. Do NOT delete the old folder yet.
+2. Copy only your private, correctly configured environment values into a FRESH .env based on .env.example. Avoid duplicating DATABASE_URL. Rotate any secrets exposed in screenshots. Prefer newly rotated keys over copying old .env.
+3. Admin password recovery when existing login is not working:
+   Set ADMIN_RESET_EMAIL and ADMIN_RESET_PASSWORD (14+ characters) temporarily in private .env.
+   Run RESET-HOSTNOVA-ADMIN-FROM-ENV.bat ONCE on your own Windows computer.
+   Remove ADMIN_RESET_PASSWORD immediately after success. DO NOT push .env to GitHub.
+   It resets the password of an existing admin, or creates the very first admin when none exists; it can promote that existing customer ONLY when the database has no administrator yet; it will not overwrite another existing administrator.
+4. Start OPEN-HOSTNOVA-ON-WINDOWS.bat. Open http://localhost:3000/#/login.
+   An already valid login cookie can keep you signed in; use Sign out or a private browser window to test login.
+5. Admin Centre: http://localhost:3000/#/admin
+   Business Settings: set domain markup (default 25%) and support email in the admin form. Changes persist in Neon and apply to future quotes; no restart.
+   Hosting plan prices and cPanel receiving wallets are also managed inside admin.
+6. Account & Security: change password (current password required) or email. Email updates require re-verification before domain purchase.
+7. Domain purchases: NOWPayments exclusively for domains, NOT for direct cPanel invoices. Add private NOWPAYMENTS_API_KEY and NOWPAYMENTS_IPN_SECRET to server environment. Verify callback publicly over HTTPS. Dynadot must be funded separately.
+8. Resend: create/verify hostnova.world as sender domain; set RESEND_API_KEY, EMAIL_FROM and 32+ character EMAIL_OTP_SIGNING_KEY, EMAIL_OTP_ENABLED=true. Verify DNS and email delivery before accepting paid orders.
+9. Keep ENABLE_DOMAIN_ORDERS and ENABLE_DOMAIN_LIVE_REGISTRATION=false until you have tested payment/webhook, registration, renewal terms, reconciliation and refunds with live providers.
+
+Never put your private .env into the ZIP, GitHub, a screenshot, or a public support ticket.

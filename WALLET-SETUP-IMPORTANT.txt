@@ -1,0 +1,16 @@
+HOSTNOVA v3.6 — USD SERVICE CREDIT / WALLET
+
+1. Keep your existing .env and Neon credentials. Do NOT delete the old database.
+2. Stop port 3000, unzip this project, move only your old .env into this new folder, restart the batch launcher.
+3. Open http://localhost:3000 and sign in. HostNova Balance appears in the sidebar.
+4. The balance starts at $0 and deposit functions are DISABLED BY DEFAULT.
+5. The balance is an internal USD store credit, not a cryptocurrency wallet. Crypto payments are settled into a FIXED USD ledger after provider verification. No withdrawals or P2P transfers.
+6. With ENABLE_WALLET_TOPUPS=false, customers CANNOT initiate top-ups. The interface explains this clearly.
+7. Before turning deposits on, review Nigerian virtual asset / stored value obligations with qualified counsel; get NOWPayments provider permission for prepaid non-withdrawable balance, publish clear terms and refunds, and verify WHM provisioning and public HTTPS IPN.
+8. To enable after those steps: ENABLE_WALLET_TOPUPS=true, NOWPAYMENTS_API_KEY and NOWPAYMENTS_IPN_SECRET must be set and WHM must be ready. Restart. Use low-value live end-to-end tests before a public launch.
+9. A signed payment notification is a prompt to verify the provider API independently, never a reason to immediately credit the account.
+10. Wallet spend is supported for PENDING HOSTING ORDERS ONLY; if the order has an existing cryptocurrency invoice it is blocked against double payment. Domain registration remains quotation-only until registration/crypto checkout has been integrated.
+11. No direct API for balance adjustments or transfers exists in this version. Refunds and provider discrepancies need manual support review.
+12. Database schema auto-creates wallet_accounts, wallet_topups and wallet_ledger tables on startup.
+13. A public HTTPS APP_URL (e.g. https://hostnova.world) is required. The local Windows server can show the wallet page but is not allowed to collect live top-ups.
+14. Admin sees outstanding customer service-credit liabilities and last 40 deposit attempts, but cannot fabricate credits. This recent-attempt count is not an all-time audit total.

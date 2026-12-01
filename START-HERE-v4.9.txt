@@ -1,0 +1,24 @@
+HOSTNOVA v4.9 — OWNER ADMIN LOGIN FROM PRIVATE ENVIRONMENT
+
+1. Extract this complete ZIP into a NEW folder. Keep your previous folder as backup.
+2. Create .env from .env.example. Copy ONLY valid private integration settings from your old .env.
+   Ensure database credentials and API keys exposed in prior screenshots have been rotated.
+3. Add your existing Neon DATABASE_URL and appropriate DATABASE_SSL setting.
+4. Run GENERATE-OWNER-ADMIN-HASH.bat. Type a NEW strong owner password.
+   The script does NOT save or show your password; it prints an ADMIN_PASSWORD_HASH line.
+5. Set ADMIN_EMAIL=your-own-administrator-email and paste the printed ADMIN_PASSWORD_HASH into .env.
+   ADMIN_NAME is optional. Do NOT set ADMIN_PASSWORD to plaintext.
+6. Run OPEN-HOSTNOVA-ON-WINDOWS.bat. The owner account is created or safely converted at start.
+7. Open http://localhost:3000/#/login, sign in using ADMIN_EMAIL and the password from step 4.
+   Your owner login automatically opens the Admin Centre at http://localhost:3000/#/admin.
+8. Customers still use normal registration/login with hashed passwords in Neon.
+9. To CHANGE owner password, repeat steps 4–6. Previous owner sessions are revoked at restart.
+10. NEVER upload .env to GitHub; never photograph API secrets or owner hashes.
+
+Security notes:
+- The owner row exists in Neon for session, role and audit references, but the owner login hash is ONLY in .env.
+- Neon stores a random, unusable password hash for the owner to block old DB password logins.
+- Legacy RESET-HOSTNOVA-ADMIN-FROM-ENV.bat is NOT used for primary owner login.
+- Admin accounts for other staff remain database-backed; do not grant admin roles to untrusted people.
+- Domain markup remains 25% by default, editable within Admin Centre without code changes.
+- Payment and registrar production operations still require separate live integration testing.

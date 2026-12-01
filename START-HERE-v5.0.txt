@@ -1,0 +1,19 @@
+HOSTNOVA v5.0 — ONE LOGIN, ROLE-BASED DASHBOARDS
+
+1. Extract the COMPLETE ZIP into a NEW folder. Keep your previous folder untouched until everything is verified.
+2. Copy your PRIVATE existing .env into this new folder (or start from .env.example). Keep your rotated DATABASE_URL, Dynadot settings, integration keys, and original MANUAL_CPANEL_SECRET_KEY. NEVER publish .env.
+3. On Windows double-click SETUP-OWNER-LOGIN.bat. It NOW asks for your administrator EMAIL, display NAME, password and confirmation. It automatically writes only the securely salted password HASH to your private .env (password is NOT stored).
+4. Start HostNova with OPEN-HOSTNOVA-ON-WINDOWS.bat.
+5. Sign out of any previous customer session (use Sign out), or use a private/incognito Chrome window.
+6. Customers create accounts at http://localhost:3000/#/register and sign in at http://localhost:3000/#/login.
+7. You use THAT SAME SIGN-IN PAGE with the ADMIN_EMAIL/password configured in step 3. The server automatically directs an owner to #/admin and a customer to #/dashboard.
+8. Private dashboard routes require an authenticated session. Admin routes additionally require the admin role. A valid seven-day existing customer session can reopen the customer dashboard until signed out. This is normal and DOES NOT mean anonymous access.
+9. Registration is for customers. The owner is created from private settings, NOT through public registration.
+
+IMPORTANT: A working database connection is still necessary for issuing revocable login sessions and saving customers/orders. The owner password HASH is in .env, but a linked non-secret owner identity row is kept in Neon for session management and order references.
+
+The direct cPanel wallet and manual fulfilment, domain Dynadot / NOWPayments configurations, pricing markup and other functionality are unchanged. Live provider workflows still require separate payment and order tests.
+
+Do NOT use SETUP-HOSTNOVA-ADMIN.bat, RESET-HOSTNOVA-ADMIN-FROM-ENV.bat or GENERATE-OWNER-ADMIN-HASH.bat as the primary owner setup: use SETUP-OWNER-LOGIN.bat.
+
+If old screenshots contained keys or database passwords, rotate them and use only the new private values.
