@@ -623,9 +623,9 @@
                 if (allocationCardTitle) allocationCardTitle.textContent="Next Allocation";
                 const scheduleLabel=document.getElementById("scheduleCountdownLabel");
                 if(scheduleLabel) scheduleLabel.textContent="NEXT RELEASE IN";
-                if (allocationCountdown) allocationCountdown.textContent=diff>0?formatDuration(diff):"Awaiting scheduled release";
+                if (allocationCountdown) allocationCountdown.textContent=diff>0?formatDuration(diff):"Release overdue — awaiting scheduler";
                 if (allocationDay) allocationDay.textContent="NEXT RELEASE • "+formatDateTime(next);
-                if (diff<=0) countdownCard.classList.add("processing");
+                if (diff<=0) countdownCard.classList.remove("processing");
                 return;
             }
 
@@ -637,7 +637,7 @@
                 if (allocationCardTitle) allocationCardTitle.textContent="Next Deduction";
                 const scheduleLabel=document.getElementById("scheduleCountdownLabel");
                 if(scheduleLabel) scheduleLabel.textContent="NEXT DEDUCTION IN";
-                if (allocationCountdown) allocationCountdown.textContent=diff>0?formatDuration(diff):"Checking balance...";
+                if (allocationCountdown) allocationCountdown.textContent=diff>0?formatDuration(diff):"Deduction overdue — awaiting scheduler";
                 if (allocationDay) allocationDay.textContent="NEXT SAVING • "+formatDateTime(daily.next);
                 return;
             }

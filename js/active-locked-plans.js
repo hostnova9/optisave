@@ -1,3 +1,4 @@
+function planNotice(message,confirm=false){return new Promise(resolve=>{const d=document.createElement('dialog');d.style.cssText='border:0;border-radius:18px;padding:24px;width:min(85%,380px);color:#103d68;background:white';const h=document.createElement('h3');h.textContent='OptiSave';const p=document.createElement('p');p.textContent=message;const ok=document.createElement('button');ok.textContent=confirm?'Confirm':'Done';ok.className='primary-btn';ok.onclick=()=>d.close('ok');d.append(h,p,ok);if(confirm){const b=document.createElement('button');b.textContent='Cancel';b.onclick=()=>d.close('cancel');d.append(b)}d.addEventListener('close',()=>{resolve(d.returnValue==='ok');d.remove()},{once:true});document.body.append(d);d.showModal()})}
 /* OptiSave Active Plans */
 let allPlans=[], currentFilter="all";
 const money=n=>"₦"+Number(n||0).toLocaleString();
@@ -9,13 +10,15 @@ document.addEventListener("DOMContentLoaded",async()=>{if(typeof optisaveStateRe
 function loadPlans(){allPlans=(getPlans()||[]).filter(p=>String(p.status||"Active").toLowerCase()==="active");updateSummary();renderPlans();}
 function updateSummary(){
  document.getElementById("totalPlans").textContent=allPlans.length;
- let locked=0,daily=0,alloc=0;
+ let locked=0,daily=0,alloc=0,kolo=0;
  allPlans.forEach(p=>{
-   if(p.type==="daily"){daily++;locked+=Number(p.savedAmount||0);}
+   if(p.type==="kolo"){kolo++;locked+=Number(p.remainingLocked||0);}
+   else if(p.type==="daily"){daily++;locked+=Number(p.savedAmount||0);}
    else if(p.type==="allocation"){locked+=Number(p.remainingLocked||0);alloc+=Number(p.allocationRemaining>0?p.dailyAllocation:0);}
    else locked+=Number(p.amount||p.totalAmount||0);
  });
  document.getElementById("totalLocked").textContent=money((typeof getWallet==="function"?getWallet().totalLocked:locked));
+ document.getElementById("koloPlans").textContent=kolo;
  document.getElementById("dailyPlans").textContent=daily;
  document.getElementById("todayAllocation").textContent=money(alloc);
 }
@@ -27,6 +30,11 @@ function renderPlans(){
  plans.forEach(p=>c.insertAdjacentHTML("beforeend",card(p)));
 }
 function card(p){
+ if(p.type==="kolo"){
+ const held=Number(p.remainingLocked||0),target=Number(p.amount||0),pct=target>0?Math.max(0,Math.min(100,Math.round(held/target*100))):0;
+ return `<div class="plan-card"><div class="plan-header"><div class="plan-title">${esc(p.planName||"KoloPocket")}</div><div class="plan-badge badge-lock">KOLOPOCKET</div></div><div class="plan-details"><div class="detail-box"><div class="detail-label">Pocket type</div><div class="detail-value">${esc(p.mode||"KoloPocket")}</div></div><div class="detail-box"><div class="detail-label">Committed savings</div><div class="detail-value">${money(held)}</div></div><div class="detail-box"><div class="detail-label">Target</div><div class="detail-value">${money(target)}</div></div><div class="detail-box"><div class="detail-label">Target date</div><div class="detail-value">${esc(scheduleText(p.targetDate))}</div></div></div><div class="daily-progress"><div><span>Target progress</span><b>${pct}%</b></div><div class="plan-progress"><i style="width:${pct}%"></i></div></div><div class="plan-actions"><a class="view-btn" href="kolopocket.html">Manage Pocket</a></div></div>`;
+ }
+
  let badge="LOCK ONLY",cls="badge-lock",details="",actions=`<button class="view-btn" onclick="showPlan('${p.id}')">View Details</button>`;
  if(p.type==="lock"||p.type==="allocation"){
    const eq=getEmergencyWithdrawalQuote(p);
@@ -65,21 +73,21 @@ function showPlan(id){
 }
 async function earlyAccess(id){
  const p=allPlans.find(x=>String(x.id)===String(id));if(!p)return;
- const access=getDailySavingAccess(p);if(!access.eligible)return alert(access.reason);
- if(!confirm(`Move ${money(access.amount)} (50% of your current saved balance) to your available wallet?\n\nThis early access can only be used once for this plan.`))return;
- const r=await requestDailySavingEarlyAccess(id);alert(r.message);loadPlans();
+ const access=getDailySavingAccess(p);if(!access.eligible)return planNotice(access.reason);
+ if(!await planNotice(`Move ${money(access.amount)} (50% of your current saved balance) to your available wallet?\n\nThis early access can only be used once for this plan.`,true))return;
+ const r=await requestDailySavingEarlyAccess(id);planNotice(r.message);loadPlans();
 }
 async function doEmergency(id){
  const p=allPlans.find(x=>String(x.id)===String(id));if(!p)return;
- const q=getEmergencyWithdrawalQuote(p);if(!q.eligible)return alert(q.reason);
- if(!confirm(`Emergency withdrawal will move ${money(q.amount)} to your available wallet.\n\nFor Lock & Allocation plans, any further allocations will be disabled until maturity. Continue?`))return;
- const r=await emergencyWithdraw(id);alert(r.ok?money(r.amount)+" moved to your available wallet.":r.message);loadPlans();
+ const q=getEmergencyWithdrawalQuote(p);if(!q.eligible)return planNotice(q.reason);
+ if(!await planNotice(`Emergency withdrawal will move ${money(q.amount)} to your available wallet.\n\nFor Lock & Allocation plans, any further allocations will be disabled until maturity. Continue?`,true))return;
+ const r=await emergencyWithdraw(id);planNotice(r.ok?money(r.amount)+" moved to your available wallet.":r.message);loadPlans();
 }
 
 let pendingLockAllocationId=null;
 function openLockAllocation(id){
  const p=allPlans.find(x=>String(x.id)===String(id));if(!p)return;
- const q=getLockOnlyAllocationQuote(p);if(!q.eligible)return alert(q.reason);
+ const q=getLockOnlyAllocationQuote(p);if(!q.eligible)return planNotice(q.reason);
  pendingLockAllocationId=id;
  document.getElementById("lockAllocationSummary").textContent=`${money(q.amount)} will enter the allocation schedule and ${money(q.remainingLocked)} will remain locked.`;
  const date=document.getElementById("lockAllocationStartDate"),today=lagosYMD();
@@ -95,9 +103,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  const btn=document.getElementById("confirmLockAllocation");
  if(btn)btn.onclick=async()=>{
    const mode=document.getElementById("lockAllocationStartMode").value,date=document.getElementById("lockAllocationStartDate").value;
-   if(mode==="later"&&!date)return alert("Choose an allocation start date.");
+   if(mode==="later"&&!date)return planNotice("Choose an allocation start date.");
    const r=await startLockOnlyAllocation(pendingLockAllocationId,{allocationDays:Number(document.getElementById("lockAllocationDays").value),allocationFrequency:document.getElementById("lockAllocationFrequency").value||"daily",startMode:mode,startDate:mode==="later"?date:lagosYMD(),excludeWeekend:document.getElementById("lockAllocationWeekend").checked});
-   if(!r.ok)return alert(r.message);
-   closeLockAllocation();alert(`${money(r.amount)} is now scheduled for allocation. ${money(r.remainingLocked)} remains locked.`);loadPlans();
+   if(!r.ok)return planNotice(r.message);
+   closeLockAllocation();planNotice(`${money(r.amount)} is now scheduled for allocation. ${money(r.remainingLocked)} remains locked.`);loadPlans();
  };
 });
