@@ -44,7 +44,7 @@ app.post("/api/webhooks/paystack",express.raw({type:"application/json",limit:"1m
   res.sendStatus(200);
  }catch(e){console.error("Paystack webhook error",e);res.sendStatus(500)}
 });
-app.use("/api/webhooks/fincra",express.raw({type:"application/json",limit:"1mb"}),require("./routes/fincra-webhooks"));app.use("/api/admin/mailer",express.json({limit:"10mb"}));app.use(express.json({limit:"1mb"}));app.get("/api/health",async(req,res)=>{try{await db.query("SELECT 1");res.json({ok:true,database:"connected",time:new Date().toISOString()})}catch(e){res.status(503).json({ok:false,database:"unavailable"})}});app.use("/api/auth",require("./routes/auth"));app.use("/api/admin",require("./routes/admin"));app.use("/api",require("./routes/account"));
+app.use("/api/webhooks/fincra",express.raw({type:"application/json",limit:"1mb"}),require("./routes/fincra-webhooks"));app.use("/api/admin/mailer",express.json({limit:"10mb"}));app.use(express.json({limit:"1mb"}));app.get("/api/health",async(req,res)=>{try{await db.query("SELECT 1");res.json({ok:true,database:"connected",time:new Date().toISOString()})}catch(e){res.status(503).json({ok:false,database:"unavailable"})}});app.use("/api/auth",require("./routes/auth"));app.use("/api/admin",require("./routes/admin"));app.use("/api/kolo",require("./routes/kolo"));app.use("/api",require("./routes/account"));
 app.use((req,res)=>res.status(404).json({error:'Not found'}));
 app.use((err,req,res,next)=>{console.error('OptiSave API error:',err.code||err.name||'Error');if(res.headersSent)return next(err);res.status(err.status===413?413:500).json({error:err.status===413?'Request too large':'Server error'})});
 return app;
