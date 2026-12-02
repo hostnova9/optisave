@@ -59,6 +59,7 @@ r.post('/change-password',async(req,res,next)=>{try{
 }catch(e){next(e)}});
 // Freshly-created staff cannot use admin features until they set a private password.
 r.use((req,res,next)=>req.admin.mustChangePassword?res.status(403).json({error:'Change your initial password before continuing'}):next());
+r.get('/reconciliation',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../reconciliation').run())}catch(e){next(e)}});
 r.get('/financial-monitor',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../admin-monitor')())}catch(e){next(e)}});
 r.get('/ai-settings',owner,async(req,res,next)=>{try{const s=(await db.query('SELECT enabled FROM opti_ai_settings WHERE singleton=true')).rows[0];const q=(await db.query('SELECT COALESCE(SUM(calls),0) AS calls FROM opti_ai_usage WHERE day=$1',[new Date().toISOString().slice(0,10)])).rows[0];res.json({enabled:!!s?.enabled,calls:Number(q.calls),limit:150})}catch(e){next(e)}});
 r.put('/ai-settings',owner,async(req,res,next)=>{try{if(typeof req.body.enabled!=='boolean')return res.sendStatus(400);await db.query('UPDATE opti_ai_settings SET enabled=$1 WHERE singleton=true',[req.body.enabled]);res.json({ok:true})}catch(e){next(e)}});
