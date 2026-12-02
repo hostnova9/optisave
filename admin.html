@@ -40,6 +40,7 @@
     <div class="admin-nav-label">Financial Oversight</div>
     <a href="#supportCentre" hidden><i class="fa-solid fa-headset"></i><span>Support Centre</span></a>
 <a href="#complianceMonitor" hidden><i class="fa-solid fa-shield"></i><span>Compliance Centre</span></a>
+    <a href="#revenueCentre" hidden><i class="fa-solid fa-chart-line"></i><span>Revenue Centre</span></a>
     <a href="#reconciliationMonitor" hidden><i class="fa-solid fa-shield-halved"></i><span>Reconciliation &amp; Risk</span></a>
     <a href="#financialMonitor" hidden><i class="fa-solid fa-chart-line"></i><span>Financial Engine</span></a>
     <a href="#allocationMonitor" hidden><i class="fa-solid fa-clock"></i><span>Allocation & KoloPocket</span></a>
@@ -63,6 +64,7 @@
 
 <section id="supportCentre" class="admin-section" hidden><div class="section-heading"><h2>Support Centre</h2><button id="supportRefresh" class="secondary-admin-btn">Refresh</button></div><div id="supportRoot" class="admin-panel support-ui"></div></section>
 <section id="complianceMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Compliance Centre</h2><p>Test-only KYC oversight and manual AML case review.</p></div><button id="complianceRefresh" class="secondary-admin-btn">Refresh</button></div><div id="complianceContent" class="admin-panel" aria-live="polite"></div></section>
+<section id="revenueCentre" class="admin-section" hidden><div class="section-heading"><div><h2>Revenue Centre</h2><p>Service fee planning — simulation only. No customer charges.</p></div></div><div class="admin-panel"><p>Historical completed transaction volume includes test activity. Projected fees are not collected revenue.</p><button id="revenueRefresh" class="secondary-admin-btn">Refresh report</button><form id="revenueForm"><div id="revenueFields"></div><button class="secondary-admin-btn" type="submit">Save fee proposals</button></form><div id="revenueReport" aria-live="polite"></div></div></section>
 <section id="reconciliationMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Reconciliation & Risk</h2><p>Read-only internal diagnostics. Findings require review.</p></div><button id="runReconciliation" class="secondary-admin-btn">Run checks</button></div><div id="reconciliationResults" class="admin-panel" aria-live="polite">Select Run checks to begin.</div></section>
 <section id="financialMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Financial Engine</h2><p>Database balances, portfolio and scheduler health. Test funds only.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
 <section id="allocationMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Allocation & KoloPocket</h2><p>Latest 100 allocation and pocket records.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
@@ -415,10 +417,10 @@
 </div>
 
 <script src="js/admin-api.js?v=1.72"></script>
-<script src="js/admin-access-v174133.js"></script>
+<script src="js/admin-access-v17414.js"></script>
 <script src="js/admin-navigation-v174133.js"></script>
 <script src="js/admin.js?v=1.72"></script>
 <script src="js/admin-mailer.js?v=1.72"></script>
 <script src="js/admin-fincra.js?v=1.72"></script>
-<script src="js/admin-ai.js?v=1.74.8"></script><script src="js/admin-monitor.js?v=1.74.9"></script><script src="js/admin-compliance.js?v=1.74.10"></script><link rel="stylesheet" href="css/support.css"><script src="js/support-centre.js"></script><script src="js/admin-reconciliation-v174133.js"></script><script src="js/admin-risk-history-v174133.js"></script></body>
+<script src="js/admin-ai.js?v=1.74.8"></script><script src="js/admin-monitor.js?v=1.74.9"></script><script src="js/admin-compliance.js?v=1.74.10"></script><link rel="stylesheet" href="css/support.css"><script src="js/support-centre.js"></script><script src="js/admin-reconciliation-v174133.js"></script><script src="js/admin-risk-history-v174133.js"></script><script src="js/admin-revenue-v17414.js"></script></body>
 </html>
