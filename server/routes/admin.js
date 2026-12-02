@@ -59,6 +59,8 @@ r.post('/change-password',async(req,res,next)=>{try{
 }catch(e){next(e)}});
 // Freshly-created staff cannot use admin features until they set a private password.
 r.use((req,res,next)=>req.admin.mustChangePassword?res.status(403).json({error:'Change your initial password before continuing'}):next());
+r.get('/revenue-preview',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../revenue-preview').report())}catch(e){next(e)}});
+r.post('/revenue-preview',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../revenue-preview').save(req.body,req.admin.sub))}catch(e){next(e)}});
 r.get('/reconciliation',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../reconciliation').run())}catch(e){next(e)}});
 r.get('/risk-history',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../risk-history').list())}catch(e){next(e)}});
 r.post('/risk-history/run',owner,async(req,res,next)=>{try{const d=await require('../risk-history').capture('manual');if(!d)return res.status(409).json({error:'Check already running'});res.json(d)}catch(e){next(e)}});
