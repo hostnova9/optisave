@@ -4,7 +4,7 @@
  const byId=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const roleSections={
-  super_admin:['supportCentre','complianceMonitor','financialMonitor','allocationMonitor','sponsorMonitor','auditMonitor','overview','users','kyc','plans','transactions','deposits','withdrawals','bankLab','broadcast','companyMailer','notifications','testing','teamAccess','customerDirectory','accountSettings'],
+  super_admin:['reconciliationMonitor','supportCentre','complianceMonitor','financialMonitor','allocationMonitor','sponsorMonitor','auditMonitor','overview','users','kyc','plans','transactions','deposits','withdrawals','bankLab','broadcast','companyMailer','notifications','testing','teamAccess','customerDirectory','accountSettings'],
   support_agent:['supportCentre','customerDirectory','companyMailer','accountSettings'],
   personal_assistant:['companyMailer','accountSettings']
  };
