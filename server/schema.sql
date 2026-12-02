@@ -337,3 +337,8 @@ CREATE TABLE IF NOT EXISTS compliance_case_events (
  note TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS compliance_events_case_idx ON compliance_case_events(case_id,id);
+CREATE TABLE IF NOT EXISTS support_alert_reads (
+ admin_id BIGINT NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
+ message_id BIGINT NOT NULL REFERENCES support_messages(id) ON DELETE CASCADE,
+ PRIMARY KEY(admin_id,message_id)
+);
