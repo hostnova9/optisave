@@ -4,8 +4,8 @@
  const byId=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const roleSections={
-  super_admin:['complianceMonitor','financialMonitor','allocationMonitor','sponsorMonitor','auditMonitor','overview','users','kyc','plans','transactions','deposits','withdrawals','bankLab','broadcast','companyMailer','notifications','testing','teamAccess','customerDirectory','accountSettings'],
-  support_agent:['customerDirectory','companyMailer','accountSettings'],
+  super_admin:['supportCentre','complianceMonitor','financialMonitor','allocationMonitor','sponsorMonitor','auditMonitor','overview','users','kyc','plans','transactions','deposits','withdrawals','bankLab','broadcast','companyMailer','notifications','testing','teamAccess','customerDirectory','accountSettings'],
+  support_agent:['supportCentre','customerDirectory','companyMailer','accountSettings'],
   personal_assistant:['companyMailer','accountSettings']
  };
  const show=(id,msg,isError=false)=>{const el=byId(id);if(!el)return;el.hidden=false;el.classList.toggle('error',isError);el.textContent=msg;};
