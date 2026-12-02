@@ -38,6 +38,7 @@
     <a href="#accountSettings"><i class="fa-solid fa-key"></i><span>My Password</span></a>
 
     <div class="admin-nav-label">Financial Oversight</div>
+    <a href="#complianceMonitor" hidden><i class="fa-solid fa-shield"></i><span>Compliance Centre</span></a>
     <a href="#financialMonitor" hidden><i class="fa-solid fa-chart-line"></i><span>Financial Engine</span></a>
     <a href="#allocationMonitor" hidden><i class="fa-solid fa-clock"></i><span>Allocation & KoloPocket</span></a>
     <a href="#sponsorMonitor" hidden><i class="fa-solid fa-hand-holding-heart"></i><span>Sponsored Plans</span></a>
@@ -58,6 +59,7 @@
     <div class="admin-badge"><span></span> Development</div>
   </header>
 
+<section id="complianceMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Compliance Centre</h2><p>Test-only KYC oversight and manual AML case review.</p></div><button id="complianceRefresh" class="secondary-admin-btn">Refresh</button></div><div id="complianceContent" class="admin-panel" aria-live="polite"></div></section>
 <section id="financialMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Financial Engine</h2><p>Database balances, portfolio and scheduler health. Test funds only.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
 <section id="allocationMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Allocation & KoloPocket</h2><p>Latest 100 allocation and pocket records.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
 <section id="sponsorMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Sponsored Plans</h2><p>Latest 100 sponsorship requests.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
@@ -414,5 +416,5 @@
 <script src="js/admin.js?v=1.72"></script>
 <script src="js/admin-mailer.js?v=1.72"></script>
 <script src="js/admin-fincra.js?v=1.72"></script>
-<script src="js/admin-ai.js?v=1.74.8"></script><script src="js/admin-monitor.js?v=1.74.9"></script></body>
+<script src="js/admin-ai.js?v=1.74.8"></script><script src="js/admin-monitor.js?v=1.74.9"></script><script src="js/admin-compliance.js?v=1.74.10"></script></body>
 </html>

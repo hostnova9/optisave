@@ -40,6 +40,7 @@ r.get('/me',async(req,res)=>res.json({admin:{id:req.admin.sub,email:req.admin.em
 
 const allow=(...roles)=>(req,res,next)=>roles.includes(req.admin.role)?next():res.status(403).json({error:'This action requires a higher administrator permission'});
 const owner=allow('super_admin');
+r.use('/compliance',owner,require('./compliance'));
 const mailStaff=allow('super_admin','support_agent','personal_assistant');
 const validateEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||''));
 async function activity(actor,target,action){await db.query('INSERT INTO admin_activity(actor_admin_id,target_admin_id,action) VALUES($1,$2,$3)',[actor,target,action]);}

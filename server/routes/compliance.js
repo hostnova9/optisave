@@ -1,0 +1,16 @@
+const r=require('express').Router(),db=require('../db');
+r.use((req,res,next)=>{res.set('Cache-Control','no-store');if(req.admin.role!=='super_admin'||req.admin.mustChangePassword)return res.status(403).json({error:'Owner access required'});next()});
+r.get('/',async(req,res,next)=>{try{
+ const [kyc,queue,signals,cases]=await Promise.all([
+ db.query(`SELECT COALESCE(k.status,'not_submitted') status,COUNT(*) count FROM users u LEFT JOIN kyc_profiles k ON k.user_id=u.id GROUP BY 1`),
+ db.query(`SELECT u.id,COALESCE(k.status,'not_submitted') status,k.document_type,k.submitted_at FROM users u LEFT JOIN kyc_profiles k ON k.user_id=u.id WHERE COALESCE(k.status,'not_submitted')<>'verified' ORDER BY k.submitted_at DESC NULLS LAST,u.id DESC LIMIT 100`),
+ db.query(`SELECT user_id,COUNT(*) count,SUM(amount) amount FROM transactions WHERE created_at>=NOW()-INTERVAL '24 hours' AND status='completed' AND LOWER(type) IN ('deposit','withdrawal','wallet_deposit') GROUP BY user_id HAVING COUNT(*)>=5 ORDER BY count DESC LIMIT 100`),
+ db.query(`SELECT * FROM compliance_cases ORDER BY id DESC LIMIT 100`)]);
+ res.json({kyc:kyc.rows,queue:queue.rows,signals:signals.rows,cases:cases.rows});
+}catch(e){next(e)}});
+const validId=x=>/^\d{1,18}$/.test(String(x||''));
+const noteOf=x=>typeof x==='string'?x.trim():'';
+r.post('/cases',async(req,res,next)=>{const {userId,category,risk,note}=req.body||{};const n=noteOf(note);if(!validId(userId)||!['kyc','transaction','screening','other'].includes(category)||!['low','medium','high'].includes(risk)||!n||n.length>1000)return res.status(400).json({error:'Invalid case details'});let c;try{c=await db.pool.connect();await c.query('BEGIN');const q=await c.query('INSERT INTO compliance_cases(user_id,category,risk,created_by) SELECT id,$2,$3,$4 FROM users WHERE id=$1 RETURNING id',[userId,category,risk,req.admin.sub]);if(!q.rows.length){await c.query('ROLLBACK');return res.status(404).json({error:'Customer not found'})}const id=q.rows[0].id;await c.query("INSERT INTO compliance_case_events(case_id,actor_id,status,note) VALUES($1,$2,'open',$3)",[id,req.admin.sub,n]);await c.query('COMMIT');res.status(201).json({id})}catch(e){if(c)await c.query('ROLLBACK').catch(()=>{});next(e)}finally{c?.release()}});
+r.get('/cases/:id',async(req,res,next)=>{try{if(!validId(req.params.id))return res.status(400).json({error:'Invalid ID'});res.json({events:(await db.query('SELECT actor_id,status,note,created_at FROM compliance_case_events WHERE case_id=$1 ORDER BY id LIMIT 500',[req.params.id])).rows})}catch(e){next(e)}});
+r.post('/cases/:id',async(req,res,next)=>{const {status,note}=req.body||{},n=noteOf(note);if(!validId(req.params.id)||!['open','reviewing','closed'].includes(status)||!n||n.length>1000)return res.status(400).json({error:'Invalid review'});let c;try{c=await db.pool.connect();await c.query('BEGIN');const q=await c.query('UPDATE compliance_cases SET status=$2 WHERE id=$1 RETURNING id',[req.params.id,status]);if(!q.rows.length){await c.query('ROLLBACK');return res.status(404).json({error:'Case not found'})}await c.query('INSERT INTO compliance_case_events(case_id,actor_id,status,note) VALUES($1,$2,$3,$4)',[req.params.id,req.admin.sub,status,n]);await c.query('COMMIT');res.json({ok:true})}catch(e){if(c)await c.query('ROLLBACK').catch(()=>{});next(e)}finally{c?.release()}});
+module.exports=r;
