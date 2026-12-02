@@ -3,6 +3,7 @@ import { waitUntil } from 'cloudflare:workers';
 import { createPublicKey, verify } from 'node:crypto';
 import makeApp from './server/app.js';
 import db from './server/db.js';
+import riskHistory from './server/risk-history.js';
 import engine from './server/financial-engine.js';
 import paymentMode from './server/payment-mode.js';
 const app=makeApp(waitUntil);
@@ -62,7 +63,7 @@ export default {
     const {rows}=await c.query('SELECT pg_try_advisory_xact_lock(173006) AS acquired');
     if(rows[0].acquired){await engine.repairSchedules();await engine.run();const state=(await db.query('SELECT last_error_count FROM financial_engine_state WHERE singleton=TRUE')).rows[0];if(Number(state?.last_error_count)>0)throw Error('Financial engine reported plan errors');}
     await c.query('COMMIT');
-   }catch(err){await c.query('ROLLBACK').catch(()=>{});throw err}finally{c.release()}
-  });
+   }catch(err){await c.query('ROLLBACK').catch(()=>{});console.error('Financial scheduler failed',err.code||err.name);throw err}finally{c.release()}
+  }).finally(async()=>{const now=new Date(controller.scheduledTime+3600000);if(now.getUTCHours()===5&&now.getUTCMinutes()>=10&&now.getUTCMinutes()<20){await db.withDatabase(()=>riskHistory.capture('scheduled',now.toISOString().slice(0,10))).catch(e=>console.error('Risk reconciliation failed',e.code||e.name));}});
  }
 };
