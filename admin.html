@@ -40,6 +40,7 @@
     <div class="admin-nav-label">Financial Oversight</div>
     <a href="#supportCentre" hidden><i class="fa-solid fa-headset"></i><span>Support Centre</span></a>
 <a href="#complianceMonitor" hidden><i class="fa-solid fa-shield"></i><span>Compliance Centre</span></a>
+    <a href="#reconciliationMonitor" hidden><i class="fa-solid fa-shield-halved"></i><span>Reconciliation & Risk</span></a>
     <a href="#financialMonitor" hidden><i class="fa-solid fa-chart-line"></i><span>Financial Engine</span></a>
     <a href="#allocationMonitor" hidden><i class="fa-solid fa-clock"></i><span>Allocation & KoloPocket</span></a>
     <a href="#sponsorMonitor" hidden><i class="fa-solid fa-hand-holding-heart"></i><span>Sponsored Plans</span></a>
@@ -62,6 +63,7 @@
 
 <section id="supportCentre" class="admin-section" hidden><div class="section-heading"><h2>Support Centre</h2><button id="supportRefresh" class="secondary-admin-btn">Refresh</button></div><div id="supportRoot" class="admin-panel support-ui"></div></section>
 <section id="complianceMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Compliance Centre</h2><p>Test-only KYC oversight and manual AML case review.</p></div><button id="complianceRefresh" class="secondary-admin-btn">Refresh</button></div><div id="complianceContent" class="admin-panel" aria-live="polite"></div></section>
+<section id="reconciliationMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Reconciliation & Risk</h2><p>Read-only internal diagnostics. Findings require review.</p></div><button id="runReconciliation" class="secondary-admin-btn">Run checks</button></div><div id="reconciliationResults" class="admin-panel" aria-live="polite">Select Run checks to begin.</div></section>
 <section id="financialMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Financial Engine</h2><p>Database balances, portfolio and scheduler health. Test funds only.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
 <section id="allocationMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Allocation & KoloPocket</h2><p>Latest 100 allocation and pocket records.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
 <section id="sponsorMonitor" class="admin-section" hidden><div class="section-heading"><div><h2>Sponsored Plans</h2><p>Latest 100 sponsorship requests.</p></div><button class="secondary-admin-btn monitor-refresh">Refresh</button></div><div class="admin-panel monitor-content" aria-live="polite">Loading…</div></section>
@@ -418,5 +420,5 @@
 <script src="js/admin.js?v=1.72"></script>
 <script src="js/admin-mailer.js?v=1.72"></script>
 <script src="js/admin-fincra.js?v=1.72"></script>
-<script src="js/admin-ai.js?v=1.74.8"></script><script src="js/admin-monitor.js?v=1.74.9"></script><script src="js/admin-compliance.js?v=1.74.10"></script><link rel="stylesheet" href="css/support.css"><script src="js/support-centre.js"></script></body>
+<script src="js/admin-ai.js?v=1.74.8"></script><script src="js/admin-monitor.js?v=1.74.9"></script><script src="js/admin-compliance.js?v=1.74.10"></script><link rel="stylesheet" href="css/support.css"><script src="js/support-centre.js"></script><script src="js/admin-reconciliation.js?v=1.74.13"></script></body>
 </html>
