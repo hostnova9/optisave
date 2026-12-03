@@ -1,6 +1,6 @@
 {
   "name": "optisave",
-  "version": "1.73.0-cloud-preview",
+  "version": "1.75.0-rc.1",
   "private": true,
   "scripts": {
     "build": "node scripts/build-public.js",
@@ -11,7 +11,8 @@
     "admin:init": "node server/init-admin.js",
     "test:readiness": "node server/readiness-test.js",
     "test:pilot": "node server/payment-mode-test.js",
-    "test:cloud": "node scripts/test-cloud.js"
+    "test:cloud": "node scripts/test-cloud.js",
+    "test:rc": "node scripts/test-lifecycle.js && npm run test:pilot && npm run test:readiness && npm run build"
   },
   "engines": {
     "node": ">=20"
