@@ -4,7 +4,7 @@
  const byId=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const roleSections={
-  super_admin:['revenueCentre','reconciliationMonitor','supportCentre','complianceMonitor','financialMonitor','allocationMonitor','sponsorMonitor','auditMonitor','overview','users','kyc','plans','transactions','deposits','withdrawals','bankLab','broadcast','companyMailer','notifications','testing','teamAccess','customerDirectory','accountSettings'],
+  super_admin:['readinessCentre','revenueCentre','reconciliationMonitor','supportCentre','complianceMonitor','financialMonitor','allocationMonitor','sponsorMonitor','auditMonitor','overview','users','kyc','plans','transactions','deposits','withdrawals','bankLab','broadcast','companyMailer','notifications','testing','teamAccess','customerDirectory','accountSettings'],
   support_agent:['supportCentre','customerDirectory','companyMailer','accountSettings'],
   personal_assistant:['companyMailer','accountSettings']
  };
@@ -59,7 +59,7 @@
    label.hidden=!any;
   });
   if(role!=='super_admin')byId('saveMailerBrand')?.closest('.brand-settings-panel')?.setAttribute('hidden','');
-  const badge=document.querySelector('.admin-badge');if(badge)badge.textContent=role==='super_admin'?'Owner / Testing · 1.75.0-rc.1':role==='support_agent'?'Customer Care':'Personal Assistant';
+  const badge=document.querySelector('.admin-badge');if(badge)badge.textContent=role==='super_admin'?'Owner / Testing · 1.75.0-rc.2':role==='support_agent'?'Customer Care':'Personal Assistant';
   byId('adminLogout')?.addEventListener('click',()=>api.logout());
   if(!initialPassword&&role==='super_admin')loadStaff();
   if(!initialPassword&&role==='support_agent')loadCustomers('');
