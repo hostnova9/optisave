@@ -1,6 +1,6 @@
 {
   "name": "optisave",
-  "version": "1.75.0-rc.4",
+  "version": "1.75.0-rc.4.2",
   "private": true,
   "scripts": {
     "build": "node scripts/build-public.js",
