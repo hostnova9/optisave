@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+const s=require('../server/schedule');const {quote}=require('../server/fee-engine');const fees=require('../server/transaction-test-fees');const preview=require('../server/customer-fee-preview');
+(async()=>{
+ assert.equal(s.atFive('2026-12-04').toISOString(),'2026-12-04T04:00:00.000Z');
+ assert.equal(s.nextDay(s.atFive('2026-12-04'),true).toISOString(),'2026-12-07T04:00:00.000Z');
+ assert.equal(s.countAllocationEvents(s.atFive('2026-12-04'),s.atFive('2026-12-08'),'daily',true),2);
+ assert.equal(s.countAllocationEvents(s.atFive('2026-12-04'),s.atFive('2026-12-04')),0);
+ assert.equal(s.finalSavingDate(s.atFive('2026-12-04'),2,true).toISOString(),'2026-12-07T04:00:00.000Z');
+ const policy={enabled:true,mode:'percent',rate:.5,min:0,max:1000};
+ assert.equal(quote('Withdrawal',50000,policy).fee,25000);
+ assert.equal(quote('Deposit',50000,{...policy,enabled:false}).fee,0);
+ assert.equal(quote('Deposit',50000,{...policy,max:100}).fee,10000);
+ assert.throws(()=>quote('Withdrawal',100,{...policy,mode:'flat',rate:100}));
+ process.env.PAYMENT_MODE='test';process.env.PAYSTACK_SECRET_KEY='sk_test_demo';
+ const db={query:async()=>({rows:[{mode:'percent',rate:.5}]})};const q=await preview.preview(db,'Deposit',50000);assert.equal(q.actualFee,0);await assert.rejects(()=>preview.confirmed(db,'Deposit',50000,{gross:q.gross,fee:0}),/changed/);
+ const tx={id:1,type:'Deposit',amount:50000,metadata:{feePreview:q}};assert.equal(fees.snapshot(tx).fee,25000);assert.equal(fees.snapshot({...tx,amount:1}),null);
+ const calls=[];const c={query:async(...a)=>calls.push(a)};await fees.collect(c,tx);await fees.reverse(c,tx);assert.match(calls[0][0],/ON CONFLICT/);assert.match(calls[1][0],/reversed_at IS NULL/);
+ process.env.PAYMENT_MODE='live';await fees.collect(c,tx);assert.equal(calls.length,2);assert.equal(await preview.preview(db,'Deposit',50000),null);
+ console.log('Lifecycle unit checks passed (schedule, fee preview, ledger SQL guards; mocked database).');
+})().catch(e=>{console.error(e);process.exitCode=1});
