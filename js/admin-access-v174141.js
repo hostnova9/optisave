@@ -59,7 +59,7 @@
    label.hidden=!any;
   });
   if(role!=='super_admin')byId('saveMailerBrand')?.closest('.brand-settings-panel')?.setAttribute('hidden','');
-  const badge=document.querySelector('.admin-badge');if(badge)badge.textContent=role==='super_admin'?'Owner / Testing · 1.74.14.1':role==='support_agent'?'Customer Care':'Personal Assistant';
+  const badge=document.querySelector('.admin-badge');if(badge)badge.textContent=role==='super_admin'?'Owner / Testing · 1.74.14.2':role==='support_agent'?'Customer Care':'Personal Assistant';
   byId('adminLogout')?.addEventListener('click',()=>api.logout());
   if(!initialPassword&&role==='super_admin')loadStaff();
   if(!initialPassword&&role==='support_agent')loadCustomers('');
