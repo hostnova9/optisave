@@ -25,7 +25,7 @@
    byId('staffTable').querySelectorAll('[data-staff-action]').forEach(btn=>btn.addEventListener('click',async()=>{
     const id=btn.dataset.staffId,action=btn.dataset.staffAction;
     const msg=action==='reset'?'Generate a new temporary password and log this employee out?':`Are you sure you want to ${action==='active'?'enable':'disable'} this employee?`;
-    if(!confirm(msg))return;
+    if(!await optiConfirm(msg))return;
     btn.disabled=true;
     try{
       if(action==='reset'){const d=await api.resetStaffPassword(id);tellOnce('teamFeedback','New temporary login created for '+d.staff.email,d.temporaryPassword)}

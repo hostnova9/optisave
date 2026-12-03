@@ -71,7 +71,7 @@ async function createPlan(){
    // event, which keeps Daily Savings to one plan -> one schedule -> one event stream.
    const result=await OptiSaveAPI.createPlan({type:"daily",planName:selectedGoal,purpose:"",goal:selectedGoal,dailyAmount:amount,duration:selectedDays,totalTarget:amount*selectedDays,startMode:mode,startDate:start,nextDebitDate:first.toISOString(),excludeWeekend:exclude,reminderEnabled,reminderTime,calendarReminder:addCalendar});
    if(addCalendar) downloadCalendarReminder({goal:selectedGoal,amount,days:selectedDays,start:firstYMD,excludeWeekend:exclude,time:reminderTime,planId:result?.plan?.id});
-   alert(addCalendar?"Daily Saving Plan Created. Open the downloaded calendar reminder to add it to your device calendar.":"Daily Saving Plan Created Successfully.");
+   await optiAlert(addCalendar?"Daily Saving Plan Created. Open the downloaded calendar reminder to add it to your device calendar.":"Daily Saving Plan Created Successfully.");
    location.href="dashboard.html";
  }catch(e){alert(e.message||"Unable to create Daily Saving plan.");btn.disabled=false;}
 }

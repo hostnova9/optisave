@@ -28,7 +28,7 @@ async function confirmPlan(){
  const btn=document.getElementById("confirmAllocationPlan");btn.disabled=true;
  try{
   await OptiSaveAPI.createPlan({type:"allocation",planName:reviewPlan.planName,purpose:reviewPlan.purpose,amount:Number(reviewPlan.amount),allocationPercent:Number(reviewPlan.allocationPercent),duration:Number(reviewPlan.duration),allocationFrequency:reviewPlan.allocationFrequency||"daily",startMode:reviewPlan.startMode||"now",startDate:reviewPlan.startDate,excludeWeekend:!!reviewPlan.excludeWeekend});
-  sessionStorage.removeItem("allocationPlanReview");alert("Lock & Allocation Plan Created Successfully!");location.href="active-locked-plans.html";
+  sessionStorage.removeItem("allocationPlanReview");await optiAlert("Lock & Allocation Plan Created Successfully!");location.href="active-locked-plans.html";
  }catch(e){alert(e.message||"Unable to create plan.");btn.disabled=false}
 }
 function goBackToAllocationPlan(){history.back()}
