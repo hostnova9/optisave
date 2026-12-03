@@ -59,6 +59,11 @@ r.post('/change-password',async(req,res,next)=>{try{
 }catch(e){next(e)}});
 // Freshly-created staff cannot use admin features until they set a private password.
 r.use((req,res,next)=>req.admin.mustChangePassword?res.status(403).json({error:'Change your initial password before continuing'}):next());
+const feeLab=require('../fee-lab');
+r.get('/fee-lab',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await feeLab.report())}catch(e){next(e)}});
+r.post('/fee-lab/quote',owner,(req,res,next)=>{try{feeLab.guard();res.json(feeLab.quote(req.body.kind,req.body.amount,req.body.policy||{}))}catch(e){next(e)}});
+r.post('/fee-lab/record',owner,async(req,res,next)=>{try{res.json(await feeLab.record(req.body,req.admin.sub))}catch(e){next(e)}});
+r.post('/fee-lab/reverse',owner,async(req,res,next)=>{try{await feeLab.reverse(req.body.reference,req.admin.sub);res.json({ok:true})}catch(e){next(e)}});
 r.get('/revenue-preview',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../revenue-preview').report())}catch(e){next(e)}});
 r.post('/revenue-preview',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../revenue-preview').save(req.body,req.admin.sub))}catch(e){next(e)}});
 r.get('/reconciliation',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../reconciliation').run())}catch(e){next(e)}});
