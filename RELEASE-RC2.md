@@ -1,0 +1,2 @@
+# RC2 acceptance
+Deploy as RC1, retaining private access and test mode. Owner > System Readiness > Run diagnostics. Diagnostics use existing read-only endpoints. Manual gate statuses are session-only and self-reported; export JSON before leaving. Keep evidence separately without personal data. See RELEASE-RC1.md and V1.74.17-TEST.md for acceptance scenarios. No new migration or financial changes. Live acceptance and independent review remain required.
