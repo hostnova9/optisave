@@ -1,0 +1,7 @@
+const mode=require('./payment-mode');
+function enabled(){return process.env.PAYMENT_MODE==='test'&&mode.keyKind()==='test';}
+function snapshot(tx){const q=tx.metadata?.feePreview;const gross=Math.round(Number(tx.amount)*100);if(!q||q.integration!==true||q.simulation!==true||q.kind!==tx.type||q.gross!==gross||!Number.isSafeInteger(q.fee)||q.fee<0||q.fee>=gross)return null;return q;}
+async function collect(c,tx){if(!enabled())return;const q=snapshot(tx);if(!q)return;await c.query('INSERT INTO transaction_test_fees(transaction_id,kind,gross_kobo,fee_kobo) VALUES($1,$2,$3,$4) ON CONFLICT(transaction_id) DO NOTHING',[tx.id,tx.type,q.gross,q.fee]);}
+async function reverse(c,tx){if(!enabled())return;await c.query('UPDATE transaction_test_fees SET reversed_at=now() WHERE transaction_id=$1 AND reversed_at IS NULL',[tx.id]);}
+async function report(db){if(!enabled())throw Object.assign(Error('Test payment key required'),{status:403});return (await db.query(`SELECT COUNT(*)::int AS records, COALESCE(SUM(f.fee_kobo),0) AS gross, COALESCE(SUM(f.fee_kobo) FILTER(WHERE f.reversed_at IS NOT NULL),0) AS reversed, COALESCE(SUM(f.fee_kobo) FILTER(WHERE f.reversed_at IS NULL),0) AS net, COUNT(*) FILTER(WHERE (f.reversed_at IS NULL AND t.status<>'completed') OR (f.reversed_at IS NOT NULL AND t.status NOT IN ('failed','reversed')) OR f.gross_kobo<>round(t.amount*100) OR f.kind<>t.type)::int AS discrepancies FROM transaction_test_fees f JOIN transactions t ON t.id=f.transaction_id`)).rows[0];}
+module.exports={enabled,snapshot,collect,reverse,report};

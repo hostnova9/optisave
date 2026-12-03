@@ -60,6 +60,7 @@ r.post('/change-password',async(req,res,next)=>{try{
 // Freshly-created staff cannot use admin features until they set a private password.
 r.use((req,res,next)=>req.admin.mustChangePassword?res.status(403).json({error:'Change your initial password before continuing'}):next());
 const feeLab=require('../fee-lab');
+r.get('/transaction-test-fees',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../transaction-test-fees').report(db))}catch(e){next(e)}});
 r.get('/fee-lab',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await feeLab.report())}catch(e){next(e)}});
 r.post('/fee-lab/quote',owner,(req,res,next)=>{try{feeLab.guard();res.json(feeLab.quote(req.body.kind,req.body.amount,req.body.policy||{}))}catch(e){next(e)}});
 r.post('/fee-lab/record',owner,async(req,res,next)=>{try{res.json(await feeLab.record(req.body,req.admin.sub))}catch(e){next(e)}});
