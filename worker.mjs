@@ -9,7 +9,8 @@ import paymentMode from './server/payment-mode.js';
 const app=makeApp(waitUntil);
 app.listen(3000);
 const http=httpServerHandler({port:3000});
-const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+const harden=response=>{const out=new Response(response.body,response);out.headers.set('X-Content-Type-Options','nosniff');out.headers.set('Referrer-Policy','strict-origin-when-cross-origin');out.headers.set('X-Frame-Options','DENY');return out};
+const json=(body,status=200)=>harden(Response.json(body,{status,headers:{'Cache-Control':'no-store'}}));
 function safeConfig(env){
  if(env.OPTISAVE_CLOUD!=='true'||env.NODE_ENV!=='production'||env.PAYMENT_MODE!=='test'||env.ENABLE_DEV_WALLET!=='false'||env.FINCRA_SANDBOX_ENABLED!=='false'||env.LOCAL_DATABASE)throw Error('Cloud demo configuration invalid');
  if(!env.JWT_SECRET||env.JWT_SECRET.length<32||!env.DATABASE_URL)throw Error('Required secrets missing');
@@ -37,17 +38,17 @@ async function allowed(request,env){
 export default {
  async fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
-  if(path==='/__deployment')return json({service:'OptiSave cloud preview',mode:'test',version:'1.75.0-rc.3'});
+  if(path==='/__deployment')return json({service:'OptiSave cloud preview',mode:'test',version:'1.75.0-rc.4'});
   try{safeConfig(env)}catch{return json({error:'Cloud demo configuration pending'},503)}
   if(env.DEMO_ENABLED!=='true')return json({error:'Private demo is not enabled'},503);
   // No public webhook exception until a signed test webhook policy is configured and reviewed.
   if(!await allowed(request,env))return json({error:'Authorized OptiSave reviewers only'},403);
-  if(path.startsWith('/api/'))return http.fetch(request,env,ctx);
+  if(path.startsWith('/api/'))return harden(await http.fetch(request,env,ctx));
   if(request.method!=='GET'&&request.method!=='HEAD')return json({error:'Method not allowed'},405);
   if(path==='/'||/^\/[a-z0-9_-]+\.html$/i.test(path)||/^\/(css|js|images)\/[a-z0-9_./%+-]+$/i.test(path)){
    let assetRequest=request;
    if(path==='/'){const url=new URL(request.url);url.pathname='/index.html';assetRequest=new Request(url,request)}
-   const response=await env.ASSETS.fetch(assetRequest);const out=new Response(response.body,response);out.headers.set('Cache-Control','no-store');return out;
+   const response=await env.ASSETS.fetch(assetRequest);const out=new Response(response.body,response);out.headers.set('Cache-Control','no-store');return harden(out);
   }
   return json({error:'Not found'},404);
  },
