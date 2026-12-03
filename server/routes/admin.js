@@ -40,6 +40,7 @@ r.get('/me',async(req,res)=>res.json({admin:{id:req.admin.sub,email:req.admin.em
 
 const allow=(...roles)=>(req,res,next)=>roles.includes(req.admin.role)?next():res.status(403).json({error:'This action requires a higher administrator permission'});
 const owner=allow('super_admin');
+r.use('/instructor',require('./instructor')); 
 r.use('/support',allow('super_admin','support_agent'),require('./support').staff);
 r.use('/compliance',owner,require('./compliance'));
 const mailStaff=allow('super_admin','support_agent','personal_assistant');
