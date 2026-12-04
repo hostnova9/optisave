@@ -918,7 +918,7 @@
         refreshDashboard();
 
         window.setInterval(function () {
-            updateNextAllocationCard(getPlansSafe());
+            if (!document.hidden) updateNextAllocationCard(getPlansSafe());
         }, 1000);
 
         // Keep the screen tied to PostgreSQL rather than an old browser snapshot.
@@ -942,7 +942,7 @@
             // Render immediately whenever an API action commits and storage maps the new state.
             refreshDashboard();
         });
-        window.setInterval(syncDashboardState, 5000);
+        window.setInterval(syncDashboardState, 15000);
     });
 })();
 

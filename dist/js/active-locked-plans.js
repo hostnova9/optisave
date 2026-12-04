@@ -81,7 +81,7 @@ async function doEmergency(id){
  const p=allPlans.find(x=>String(x.id)===String(id));if(!p)return;
  const q=getEmergencyWithdrawalQuote(p);if(!q.eligible)return planNotice(q.reason);
  if(!await planNotice(`Emergency withdrawal will move ${money(q.amount)} to your available wallet.\n\nFor Lock & Allocation plans, any further allocations will be disabled until maturity. Continue?`,true))return;
- const r=await emergencyWithdraw(id);planNotice(r.ok?money(r.amount)+" moved to your available wallet.":r.message);loadPlans();
+ let review;try{review=await reviewCustomerFee("Emergency Withdrawal",q.amount,id);}catch(e){return planNotice(e.message);}if(!review.accepted)return;const r=await emergencyWithdraw(id,review.quote);planNotice(r.ok?money(r.amount)+" moved to your available wallet.":r.message);loadPlans();
 }
 
 let pendingLockAllocationId=null;
