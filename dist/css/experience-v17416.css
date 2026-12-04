@@ -1,0 +1,33 @@
+/* Shared, non-financial presentation layer. Existing product layouts remain intact. */
+:root{--os-ui-border:#dce6f1;--os-ui-muted:#536b83;--os-ui-shadow:0 5px 18px rgba(20,49,83,.07)}
+body:not(.dark) :is(.page-header,.account-head,.profile-header,.transfer-header,.security-header,.tx-page>header){gap:14px;align-items:center}
+:is(.page-header,.account-head,.profile-header,.transfer-header,.security-header,.tx-page>header)>div{min-width:0;overflow-wrap:anywhere}
+:is(.page-header,.account-head,.profile-header,.transfer-header,.security-header,.tx-page>header) :is(h1,h2){font-size:clamp(21px,5vw,29px);line-height:1.2;letter-spacing:-.025em}
+:is(.page-header,.account-head,.transfer-header) p{line-height:1.5;font-size:13px}
+body:not(.dark) :is(.page,.lock-page,.transfer-page,.account-shell,.profile-page,.security-page,.notice-page,.info-shell) :is(.card,.form-card,.account-card,.menu-card,.security-card,.summary-card,.notice-history,.notice-settings){border:1px solid var(--os-ui-border);border-radius:18px;box-shadow:var(--os-ui-shadow);backdrop-filter:none}
+:is(.page,.lock-page,.transfer-page,.account-shell,.profile-page,.security-page,.info-shell,.admin-panel) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){max-width:100%;min-width:0;min-height:44px;border-radius:12px;font-size:16px}
+body:not(.dark) :is(.page,.lock-page,.transfer-page,.account-shell,.info-shell) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){border:1px solid #c8d8e9;background:#fbfdff;color:#173653}
+:is(button,a,input,select,textarea):focus-visible{outline:3px solid #4598e8;outline-offset:3px}
+:is(.primary-btn,.submit,.back-btn,.action-btn){min-height:44px}
+:is(.page,.lock-page,.transfer-page,.account-shell,.profile-page,.security-page,.notice-page,.tx-page,.info-shell,.admin-main) :is(.card,.form-card,.summary-card,.account-card,.admin-panel,.summary-row,.tx-info){min-width:0;overflow-wrap:anywhere}
+:is(.summary-row,.tx-list article,.menu-item,.security-item){gap:10px}
+:is(.summary-row,.tx-list article) strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#pockets .card,#completedPockets .card,#result>.card{padding:16px;border:1px solid #dce6f1;border-radius:16px;background:#fff;line-height:1.6;box-shadow:none}
+#result>.card form{display:grid;gap:10px;margin-top:12px}
+#result>.card button{margin-top:12px}
+#createPocket label,#invite label{margin-top:16px}
+#createPocket button,#invite button{margin-top:18px}
+#cancelPocket{min-height:44px;width:100%;border:1px solid #c8d8e9;background:white;color:#173653;border-radius:12px}
+:is(#pockets,#completedPockets) progress{height:12px;margin:10px 0}
+body:not(.dark) .tx-summary div{border:1px solid var(--os-ui-border);box-shadow:var(--os-ui-shadow)}
+.tx-summary b{font-size:clamp(18px,4vw,24px);overflow-wrap:anywhere}
+.admin-panel .table-wrap{max-width:100%;overflow-x:auto}
+.admin-panel :is(button,select){min-height:40px}
+@media(max-width:600px){
+ :is(.page,.lock-page,.transfer-page,.account-shell,.profile-page,.security-page,.notice-page,.tx-page,.info-shell){max-width:100%;padding-inline:14px}
+ :is(.page,.lock-page,.transfer-page,.account-shell,.info-shell) :is(.card,.form-card,.account-card){padding:16px}
+ .tx-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.tx-summary>div:first-child{grid-column:1/-1}.tx-summary div{padding:14px}
+ .tx-list article{flex-wrap:wrap}.tx-list article>strong{margin-left:auto;max-width:100%}.tx-icon{flex-shrink:0}
+ .admin-panel :is(input,select,textarea){max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
