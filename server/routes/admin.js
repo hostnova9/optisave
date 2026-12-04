@@ -40,6 +40,9 @@ r.get('/me',async(req,res)=>res.json({admin:{id:req.admin.sub,email:req.admin.em
 
 const allow=(...roles)=>(req,res,next)=>roles.includes(req.admin.role)?next():res.status(403).json({error:'This action requires a higher administrator permission'});
 const owner=allow('super_admin');
+r.get('/banking-readiness',owner,async(req,res,next)=>{try{if(req.admin.mustChangePassword)return res.sendStatus(403);res.set('Cache-Control','no-store');res.json(await require('../banking-readiness').report())}catch(e){next(e)}});
+r.post('/banking-readiness/partners',owner,async(req,res,next)=>{try{if(req.admin.mustChangePassword)return res.sendStatus(403);const name=cleanText(req.body?.name,120),note=cleanText(req.body?.note,1000),stage=req.body?.stage;if(!name||!['research','discussion','due_diligence','agreement_review','closed'].includes(stage))return res.status(400).json({error:'Invalid partner record'});await db.query('INSERT INTO banking_partner_records(name,stage,note,actor_id) VALUES($1,$2,$3,$4)',[name,stage,note,req.admin.sub]);res.json({ok:true})}catch(e){next(e)}});
+
 r.use('/instructor',require('./instructor')); 
 r.use('/instructor-resources',require('./instructor-resources'));
 r.use('/staff-work',require('./staff-work'));
