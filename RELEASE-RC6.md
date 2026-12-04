@@ -1,0 +1,4 @@
+# RC6 financial safety preview
+Deploy only to the existing private test environment. Run RC6-CONSOLIDATED.sql if prior instructor or test fee migrations are missing. Existing base schema and earlier migrations remain prerequisites.
+New: strict provider reference/currency checks, wallet ownership validation, withdrawal reservation and amount checks for settlement and refunds, read-only pending payment and fee discrepancy alerts. Pending payments older than 30 minutes are review candidates, not automatic refunds. Missing provider fields or legacy reservation metadata require manual investigation.
+Fees remain simulated. No new actual deductions, provider refund automation, or maturity algorithm changes. Verify deposit, transfer success/failure/reversal, duplicate events and scheduler against a separate test database before acceptance. Never manually credit ambiguous payments.
