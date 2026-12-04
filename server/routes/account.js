@@ -488,6 +488,7 @@ r.post('/payments/deposits/verify',async(req,res,next)=>{try{
  const reference=String(req.body.reference||'').trim();if(!reference)return res.status(400).json({error:'Payment reference is required'});
  const tx=(await db.query("SELECT id FROM transactions WHERE reference=$1 AND user_id=$2 AND type='Deposit'",[reference,req.user.sub])).rows[0];if(!tx)return res.status(404).json({error:'Deposit not found'});
  const ps=await paystack('/transaction/verify/'+encodeURIComponent(reference));
+ if(ps.data?.reference!==reference)return res.status(409).json({error:'Provider reference mismatch. Contact support.'});
  const payments=require('../payments');await payments.settleDeposit(ps.data||{});
  const fresh=(await db.query('SELECT * FROM transactions WHERE id=$1',[tx.id])).rows[0];
  res.json({transaction:fresh});
