@@ -1,0 +1,1 @@
+RC6.1 consolidated RC6 plus reconciliation history UI and runtime version display. No new SQL; use RC6-CONSOLIDATED.sql if prerequisites missing. Fees remain simulated; no new balance mutation or automated refunds. Investigate stale payments against provider before settlement. Historical absent checks are not represented as zero. Private test environment only.
