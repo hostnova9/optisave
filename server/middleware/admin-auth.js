@@ -6,7 +6,7 @@ module.exports=async(req,res,next)=>{
  const token=h.startsWith('Bearer ')?h.slice(7):'';
  if(!token)return res.status(401).json({error:'Admin authentication required'});
  try{
-  const payload=jwt.verify(token,process.env.JWT_SECRET);
+  const payload=jwt.verify(token,process.env.JWT_SECRET,{algorithms:['HS256']});
   if(payload.scope!=='admin'||!/^\d+$/.test(String(payload.sub||'')))return res.status(401).json({error:'Invalid admin session'});
   const row=(await db.query('SELECT id,email,full_name,role,status,must_change_password,session_version FROM admins WHERE id=$1',[payload.sub])).rows[0];
   if(!row||row.status!=='active'||Number(row.session_version)!==Number(payload.sv||0))return res.status(401).json({error:'Admin access revoked or session expired'});

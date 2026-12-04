@@ -8,7 +8,7 @@ const checks={
  missingWallet:`SELECT u.id user_id FROM users u LEFT JOIN wallets w ON w.user_id=u.id WHERE w.id IS NULL`,
  negativeFunds:`SELECT id plan_id,user_id,remaining_locked,allocation_remaining,saved_amount FROM plans WHERE remaining_locked<0 OR allocation_remaining<0 OR saved_amount<0`,
  missingLedger:`SELECT t.id transaction_id,t.user_id,t.type,t.amount FROM transactions t WHERE t.status='completed' AND NOT EXISTS(SELECT 1 FROM financial_ledger l WHERE l.transaction_id=t.id)`,
- repeatedLedger:`SELECT transaction_id,count(*) entries FROM financial_ledger WHERE transaction_id IS NOT NULL GROUP BY transaction_id HAVING count(*)>1`,
+ repeatedLedger:`SELECT transaction_id,count(*) entries FROM financial_ledger WHERE transaction_id IS NOT NULL GROUP BY transaction_id,entry_type HAVING count(*)>1`,
  overdue:`SELECT id plan_id,user_id,maturity_at FROM plans WHERE status='active' AND maturity_at<now()-interval '1 hour' AND plan_type IN ('lock','allocation','daily')`,
  rapidActivity:`SELECT user_id,count(*) transactions,sum(amount) amount FROM transactions WHERE status='completed' AND lower(type) IN ('deposit','withdrawal') AND created_at>=now()-interval '24 hours' GROUP BY user_id HAVING count(*)>=5`,
  negativeWallet:`SELECT user_id,available_balance,total_locked FROM wallets WHERE available_balance<0 OR total_locked<0`

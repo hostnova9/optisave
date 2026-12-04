@@ -70,6 +70,22 @@ r.post('/fee-lab/record',owner,async(req,res,next)=>{try{res.json(await feeLab.r
 r.post('/fee-lab/reverse',owner,async(req,res,next)=>{try{await feeLab.reverse(req.body.reference,req.admin.sub);res.json({ok:true})}catch(e){next(e)}});
 r.get('/revenue-preview',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../revenue-preview').report())}catch(e){next(e)}});
 r.post('/revenue-preview',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../revenue-preview').save(req.body,req.admin.sub))}catch(e){next(e)}});
+r.post('/reconciliation/recover-payment',owner,async(req,res,next)=>{try{
+ const mode=require('../payment-mode');if(process.env.PAYMENT_MODE!=='test'||mode.keyKind()!=='test')return res.status(403).json({error:'Test provider required'});
+ const id=String(req.body?.id||'');if(!/^\\d+$/.test(id))return res.status(400).json({error:'Invalid transaction ID'});
+ const tx=(await db.query("SELECT * FROM transactions WHERE id=$1 AND type IN ('Deposit','Withdrawal') AND status IN ('pending','failed')",[id])).rows[0];
+ if(!tx)return res.status(404).json({error:'No eligible payment'});
+ const path=tx.type==='Deposit'?'/transaction/verify/':'/transfer/verify/';
+ const response=await fetch('https://api.paystack.co'+path+encodeURIComponent(tx.reference),{headers:{Authorization:'Bearer '+process.env.PAYSTACK_SECRET_KEY},signal:AbortSignal.timeout(10000)});
+ if(!response.ok)return res.status(409).json({error:'Provider verification unavailable; no balance changed'});
+ const data=(await response.json()).data;
+ if(!data||data.reference!==tx.reference)return res.status(409).json({error:'Provider reference mismatch'});
+ const payments=require('../payments');let result;
+ if(tx.type==='Deposit'&&data.status==='success')result=await payments.settleDeposit(data);
+ else if(tx.type==='Withdrawal'&&tx.status==='pending'&&['success','failed','reversed'].includes(data.status))result=await payments.settleTransfer('transfer.'+data.status,data);
+ else return res.json({message:'Provider status: '+String(data.status||'unknown')+'. No balance changed.'});
+ res.json({message:result.handled&&!result.ignored&&result.credited!==false?'Verification processed; refresh reconciliation.':'No settlement performed; review provider details.'});
+ }catch(e){next(e)}});
 r.get('/reconciliation',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../reconciliation').run())}catch(e){next(e)}});
 r.get('/risk-history',owner,async(req,res,next)=>{try{res.set('Cache-Control','no-store');res.json(await require('../risk-history').list())}catch(e){next(e)}});
 r.post('/risk-history/run',owner,async(req,res,next)=>{try{const d=await require('../risk-history').capture('manual');if(!d)return res.status(409).json({error:'Check already running'});res.json(d)}catch(e){next(e)}});

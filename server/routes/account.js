@@ -288,8 +288,9 @@ r.post("/plans/:id/emergency-withdraw",async(req,res,next)=>{
   const tx=(await c.query("INSERT INTO transactions(user_id,wallet_id,plan_id,type,amount,direction,description,status,reference,metadata) VALUES($1,$2,$3,'Emergency Withdrawal',$4,'credit',$5,'completed',$6,$7) RETURNING id,reference",[req.user.sub,w.id,p.id,a.amount,`${p.plan_name} emergency access`,reference,JSON.stringify({engine:true,feePreview})])).rows[0];
   await require('../transaction-test-fees').collect(c,{...tx,type:'Emergency Withdrawal',amount:a.amount,metadata:{feePreview}});
   await ledger.append(c,{userId:req.user.sub,walletId:w.id,planId:p.id,transactionId:tx.id,entryType:'Emergency Withdrawal',direction:'credit',amount:a.amount,idempotencyKey:`TX_${tx.id}_CREDIT`,before:w,after:walletAfter,metadata:{reference:tx.reference}});
-  await c.query("INSERT INTO notifications(user_id,title,message,type,action_url,source_transaction_id,event_key) VALUES($1,'Emergency access completed',$2,'success','active-locked-plans.html',$3,$4) ON CONFLICT DO NOTHING",[req.user.sub,`₦${a.amount.toLocaleString()} was moved to your available balance.`,tx.id,`EMERGENCY_${p.id}_DONE`]);
-  const response={ok:true,amount:a.amount};await idem.finish(c,claim,200,response);
+  await require('../transaction-test-fees').debit(c,{...tx,user_id:req.user.sub,type:"Emergency Withdrawal",amount:a.amount,metadata:{feePreview}},walletAfter);
+  await c.query("INSERT INTO notifications(user_id,title,message,type,action_url,source_transaction_id,event_key) VALUES($1,'Emergency access completed',$2,'success','active-locked-plans.html',$3,$4) ON CONFLICT DO NOTHING",[req.user.sub,`₦${(a.amount-(feePreview?.actualFee||0)/100).toLocaleString()} was moved to your available balance.`,tx.id,`EMERGENCY_${p.id}_DONE`]);
+  const response={ok:true,amount:a.amount-(feePreview?.actualFee||0)/100};await idem.finish(c,claim,200,response);
   await c.query("COMMIT");res.json(response);
  }catch(e){try{await c.query("ROLLBACK")}catch(_){}if(e.status)return res.status(e.status).json({error:e.message});next(e)}finally{c.release()}
 });
@@ -309,8 +310,8 @@ r.post("/plans/:id/daily-early-access",async(req,res,next)=>{
   await c.query("UPDATE plans SET saved_amount=GREATEST(0,saved_amount-$1),daily_early_access_used=true,updated_at=NOW() WHERE id=$2",[a.amount,p.id]);
   const tx=(await c.query("INSERT INTO transactions(user_id,wallet_id,plan_id,type,amount,direction,description,status,reference,metadata) VALUES($1,$2,$3,'Daily Saving Early Access',$4,'credit',$5,'completed',$6,$7) RETURNING id,reference",[req.user.sub,w.id,p.id,a.amount,`${p.plan_name} 50% early access`,reference,JSON.stringify({engine:true})])).rows[0];
   await ledger.append(c,{userId:req.user.sub,walletId:w.id,planId:p.id,transactionId:tx.id,entryType:'Daily Saving Early Access',direction:'credit',amount:a.amount,idempotencyKey:`TX_${tx.id}_CREDIT`,before:w,after:walletAfter,metadata:{reference:tx.reference}});
-  await c.query("INSERT INTO notifications(user_id,title,message,type,action_url,source_transaction_id,event_key) VALUES($1,'Daily Savings early access completed',$2,'success','daily-saving-center.html',$3,$4) ON CONFLICT DO NOTHING",[req.user.sub,`₦${a.amount.toLocaleString()} was moved to your available balance.`,tx.id,`DAILY_EARLY_${p.id}_DONE`]);
-  const response={ok:true,amount:a.amount};await idem.finish(c,claim,200,response);
+  await c.query("INSERT INTO notifications(user_id,title,message,type,action_url,source_transaction_id,event_key) VALUES($1,'Daily Savings early access completed',$2,'success','daily-saving-center.html',$3,$4) ON CONFLICT DO NOTHING",[req.user.sub,`₦${(a.amount-(feePreview?.actualFee||0)/100).toLocaleString()} was moved to your available balance.`,tx.id,`DAILY_EARLY_${p.id}_DONE`]);
+  const response={ok:true,amount:a.amount-(feePreview?.actualFee||0)/100};await idem.finish(c,claim,200,response);
   await c.query("COMMIT");res.json(response);
  }catch(e){try{await c.query("ROLLBACK")}catch(_){}if(e.status)return res.status(e.status).json({error:e.message});next(e)}finally{c.release()}
 });
@@ -481,7 +482,7 @@ r.post('/payments/deposits/initialize',async(req,res,next)=>{try{
   const ps=await paystack('/transaction/initialize',{method:'POST',body:JSON.stringify({email:u.email,amount:String(Math.round(amount*100)),currency:'NGN',reference,callback_url:base+'/wallet-deposit.html',metadata:JSON.stringify({optisave_user_id:req.user.sub,optisave_transaction_id:tx.id,type:'wallet_deposit'})})});
   await db.query("UPDATE transactions SET metadata=metadata||$2::jsonb WHERE id=$1",[tx.id,JSON.stringify({access_code:ps.data?.access_code||null})]);
   res.json({reference,authorizationUrl:ps.data?.authorization_url,accessCode:ps.data?.access_code});
- }catch(e){await db.query("UPDATE transactions SET status='failed',metadata=metadata||$2::jsonb WHERE id=$1",[tx.id,JSON.stringify({initialize_error:e.message})]);throw e}
+ }catch(e){await db.query("UPDATE transactions SET status='failed',metadata=metadata||$2::jsonb WHERE id=$1 AND status='pending'",[tx.id,JSON.stringify({initialize_error:e.message})]);throw e}
 }catch(e){if(e.status)return res.status(e.status).json({error:e.message});next(e)}});
 
 r.post('/payments/deposits/verify',async(req,res,next)=>{try{
@@ -524,7 +525,7 @@ r.post('/payments/withdrawals',async(req,res,next)=>{
  }catch(e){try{await client.query('ROLLBACK')}catch(_){}client.release();if(e.status)return res.status(e.status).json({error:e.message});return next(e)}
  client.release();
  try{
-  const ps=await paystack('/transfer',{method:'POST',body:JSON.stringify({source:'balance',amount:Math.round(amount*100),recipient:bank.provider_recipient_code,reference:tx.reference,reason:'OptiSave withdrawal',currency:'NGN'})});
+  const ps=await paystack('/transfer',{method:'POST',body:JSON.stringify({source:'balance',amount:Math.round((amount-require('../transaction-test-fees').actual(tx))*100),recipient:bank.provider_recipient_code,reference:tx.reference,reason:'OptiSave withdrawal',currency:'NGN'})});
   const providerStatus=String(ps.data?.status||'pending');
   await db.query("UPDATE transactions SET metadata=metadata||$2::jsonb WHERE id=$1",[tx.id,JSON.stringify({provider_status:providerStatus,transfer_code:ps.data?.transfer_code||null})]);
   await db.query("INSERT INTO notifications(user_id,title,message,type,action_url,source_transaction_id) VALUES($1,'Withdrawal processing',$2,'info','transactions.html',$3) ON CONFLICT (source_transaction_id) WHERE source_transaction_id IS NOT NULL DO NOTHING",[req.user.sub,providerStatus==='otp'?'Your withdrawal is reserved and requires business transfer authorization before it can be sent.':'Your withdrawal is being processed to your verified bank account.',tx.id]);
@@ -553,6 +554,7 @@ r.post('/payments/withdrawals',async(req,res,next)=>{
    const locked=(await c.query("SELECT * FROM transactions WHERE id=$1 FOR UPDATE",[tx.id])).rows[0];
    if(locked&&locked.status==='pending'){
     const before=(await c.query('SELECT * FROM wallets WHERE id=$1 FOR UPDATE',[locked.wallet_id])).rows[0];
+    if(!before||String(before.user_id)!==String(locked.user_id)||locked.metadata?.reserved!==true)throw Error('Unverified withdrawal reservation');
     const after=(await c.query('UPDATE wallets SET available_balance=available_balance+$1,updated_at=NOW() WHERE id=$2 RETURNING *',[locked.amount,locked.wallet_id])).rows[0];
     await c.query("UPDATE transactions SET status='failed',metadata=metadata||$2::jsonb WHERE id=$1",[locked.id,JSON.stringify({provider_status:'rejected',provider_error:e.message,refunded:true,needs_reconciliation:false})]);
     await ledger.append(c,{userId:locked.user_id,walletId:locked.wallet_id,transactionId:locked.id,entryType:'Withdrawal Refund',direction:'credit',amount:locked.amount,idempotencyKey:`WITHDRAWAL_REFUND_${locked.id}`,before,after,metadata:{reference:locked.reference,providerError:String(e.message||'')}});
