@@ -13,6 +13,7 @@ const s=require('../server/schedule');const {quote}=require('../server/fee-engin
  assert.throws(()=>quote('Withdrawal',100,{...policy,mode:'flat',rate:100}));
  process.env.PAYMENT_MODE='test';process.env.PAYSTACK_SECRET_KEY='sk_test_demo';
  const db={query:async()=>({rows:[{mode:'percent',rate:.5}]})};const q=await preview.preview(db,'Deposit',50000);assert.equal(q.actualFee,0);await assert.rejects(()=>preview.confirmed(db,'Deposit',50000,{gross:q.gross,fee:0}),/changed/);
+ process.env.TEST_FEE_DEDUCTIONS='true';const active=await preview.preview(db,'Deposit',50000);assert.equal(active.actualFee,25000);assert.equal(active.simulation,false);assert.equal(fees.actual({type:'Deposit',amount:50000,metadata:{feePreview:active}}),250);delete process.env.TEST_FEE_DEDUCTIONS;
  const tx={id:1,type:'Deposit',amount:50000,metadata:{feePreview:q}};assert.equal(fees.snapshot(tx).fee,25000);assert.equal(fees.snapshot({...tx,amount:1}),null);
  const calls=[];const c={query:async(...a)=>calls.push(a)};await fees.collect(c,tx);await fees.reverse(c,tx);assert.match(calls[0][0],/ON CONFLICT/);assert.match(calls[1][0],/reversed_at IS NULL/);
  process.env.PAYMENT_MODE='live';await fees.collect(c,tx);assert.equal(calls.length,2);assert.equal(await preview.preview(db,'Deposit',50000),null);
