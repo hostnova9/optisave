@@ -42,6 +42,7 @@ const allow=(...roles)=>(req,res,next)=>roles.includes(req.admin.role)?next():re
 const owner=allow('super_admin');
 r.use('/instructor',require('./instructor')); 
 r.use('/instructor-resources',require('./instructor-resources'));
+r.use('/staff-work',require('./staff-work'));
 r.use('/support',allow('super_admin','support_agent'),require('./support').staff);
 r.use('/compliance',owner,require('./compliance'));
 const mailStaff=allow('super_admin','support_agent','personal_assistant');
