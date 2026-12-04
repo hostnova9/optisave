@@ -472,6 +472,7 @@ r.post('/payments/deposits/initialize',async(req,res,next)=>{try{
  const amount=money(req.body.amount);if(!amount)return res.status(400).json({error:'Enter a valid deposit amount'});
  if(amount<100)return res.status(400).json({error:'Minimum deposit is ₦100'});
  await paymentMode.assertPaymentAccess(db,req.user.sub,'deposit',amount);
+ await require('../compliance-controls').check(db,req.user.sub,'deposit',amount);
  const feePreview=await customerFees.confirmed(db,'Deposit',amount,req.body.feePreview);
  const u=(await db.query('SELECT email FROM users WHERE id=$1',[req.user.sub])).rows[0];
  const w=(await db.query('SELECT id FROM wallets WHERE user_id=$1',[req.user.sub])).rows[0];if(!u||!w)return res.status(404).json({error:'Wallet not found'});
@@ -508,6 +509,7 @@ r.post('/payments/withdrawals',async(req,res,next)=>{
    if(cached.transaction?.id){const fresh=(await client.query('SELECT * FROM transactions WHERE id=$1 AND user_id=$2',[cached.transaction.id,req.user.sub])).rows[0];if(fresh)cached.transaction=fresh}
    await client.query('COMMIT');return res.status(claim.statusCode||200).json(cached);
   }
+  await require('../compliance-controls').check(client,req.user.sub,'withdrawal',amount);
   const feePreview=await customerFees.confirmed(client,'Withdrawal',amount,req.body.feePreview);
   const k=(await client.query("SELECT status,provider_status FROM kyc_profiles WHERE user_id=$1 FOR UPDATE",[req.user.sub])).rows[0];
   if(String(k?.status)!=='verified'&&String(k?.provider_status)!=='verified'){await client.query('ROLLBACK');return res.status(403).json({error:'Complete KYC verification before withdrawing'})}
