@@ -1,4 +1,4 @@
-function planNotice(message,confirm=false){return new Promise(resolve=>{const d=document.createElement('dialog');d.style.cssText='border:0;border-radius:18px;padding:24px;width:min(85%,380px);color:#103d68;background:white';const h=document.createElement('h3');h.textContent='OptiSave';const p=document.createElement('p');p.textContent=message;const ok=document.createElement('button');ok.textContent=confirm?'Confirm':'Done';ok.className='primary-btn';ok.onclick=()=>d.close('ok');d.append(h,p,ok);if(confirm){const b=document.createElement('button');b.textContent='Cancel';b.onclick=()=>d.close('cancel');d.append(b)}d.addEventListener('close',()=>{resolve(d.returnValue==='ok');d.remove()},{once:true});document.body.append(d);d.showModal()})}
+function planNotice(message,confirm=false){return confirm?window.optiConfirm(message):window.optiAlert(message);}
 /* OptiSave Active Plans */
 let allPlans=[], currentFilter="all";
 const money=n=>"₦"+Number(n||0).toLocaleString();
