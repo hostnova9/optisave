@@ -1,0 +1,1 @@
+RC9.1: UI-only update. Active plan notices now use the shared dialog. Stronger scoped admin form layout and cache-busted assets. No migration or financial logic changes. Verify mobile dialogs, cancellation, staff and compliance forms after deployment.
