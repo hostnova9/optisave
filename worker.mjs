@@ -38,11 +38,11 @@ async function allowed(request,env){
 export default {
  async fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
-  if(path==='/__deployment')return json({service:'OptiSave cloud preview',mode:'test',version:'1.75.0-rc.9.1'});
+  if(path==='/__deployment')return json({service:'OptiSave cloud preview',mode:'test',version:'1.76.0-rc.9.2'});
   try{safeConfig(env)}catch{return json({error:'Cloud demo configuration pending'},503)}
   if(env.DEMO_ENABLED!=='true')return json({error:'Private demo is not enabled'},503);
-  // No public webhook exception until a signed test webhook policy is configured and reviewed.
-  if(!await allowed(request,env))return json({error:'Authorized OptiSave reviewers only'},403);
+  // Public demo uses application authentication. Keep existing webhook access policy.
+  if((/^\/api\/webhooks(?:\/|$)/i.test(path))&&!await allowed(request,env))return json({error:'Authorized webhook access only'},403);
   if(path.startsWith('/api/'))return harden(await http.fetch(request,env,ctx));
   if(request.method!=='GET'&&request.method!=='HEAD')return json({error:'Method not allowed'},405);
   if(path==='/'||/^\/[a-z0-9_-]+\.html$/i.test(path)||/^\/(css|js|images)\/[a-z0-9_./%+-]+$/i.test(path)){
