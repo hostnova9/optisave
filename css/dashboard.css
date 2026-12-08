@@ -2453,3 +2453,6 @@ main,.main-content,.dashboard-main{background:transparent!important}
 .sidebar .sidebar-menu a i{width:28px!important;height:28px!important;min-width:28px!important;font-size:13px!important}
 .sidebar .sidebar-footer{flex:0 0 auto!important}.sidebar .sidebar-header{padding:12px 14px 8px!important}
 }
+
+/* RC9.3: prevent inactive toast icon from appearing at the dashboard bottom. */
+#toast:not(.show){display:none!important;}
