@@ -4,7 +4,7 @@
  const byId=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const roleSections={
-  super_admin:['bankingReadiness','instructionCentre','recoveryCentre','readinessCentre','revenueCentre','reconciliationMonitor','supportCentre','complianceMonitor','financialMonitor','allocationMonitor','sponsorMonitor','auditMonitor','overview','users','kyc','plans','transactions','deposits','withdrawals','bankLab','broadcast','companyMailer','notifications','testing','teamAccess','customerDirectory','accountSettings'],
+  super_admin:['payrollCentre','bankingReadiness','instructionCentre','recoveryCentre','readinessCentre','revenueCentre','reconciliationMonitor','supportCentre','complianceMonitor','financialMonitor','allocationMonitor','sponsorMonitor','auditMonitor','overview','users','kyc','plans','transactions','deposits','withdrawals','bankLab','broadcast','companyMailer','notifications','testing','teamAccess','customerDirectory','accountSettings'],
   support_agent:['instructionCentre','supportCentre','customerDirectory','companyMailer','accountSettings'],
   personal_assistant:['instructionCentre','companyMailer','accountSettings']
  };
