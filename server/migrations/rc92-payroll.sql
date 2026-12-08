@@ -1,0 +1,6 @@
+BEGIN;
+CREATE TABLE IF NOT EXISTS corporate_employees (id bigserial PRIMARY KEY, name text NOT NULL, department text NOT NULL, salary_kobo bigint NOT NULL CHECK(salary_kobo>0), active boolean NOT NULL DEFAULT true, created_at timestamptz DEFAULT now());
+CREATE TABLE IF NOT EXISTS corporate_payroll (id bigserial PRIMARY KEY, employee_id bigint NOT NULL REFERENCES corporate_employees(id), employee_name text NOT NULL, period text NOT NULL, due_date date NOT NULL, salary_kobo bigint NOT NULL, allowance_kobo bigint NOT NULL CHECK(allowance_kobo>=0), deduction_kobo bigint NOT NULL CHECK(deduction_kobo>=0), net_kobo bigint NOT NULL CHECK(net_kobo>=0), status text NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','approved','simulated')), created_at timestamptz DEFAULT now(), approved_at timestamptz, paid_at timestamptz, UNIQUE(employee_id,period));
+CREATE TABLE IF NOT EXISTS corporate_expenses (id bigserial PRIMARY KEY, description text NOT NULL, category text NOT NULL, amount_kobo bigint NOT NULL CHECK(amount_kobo>0), expense_date date NOT NULL, created_at timestamptz DEFAULT now());
+CREATE TABLE IF NOT EXISTS corporate_payroll_audit (id bigserial PRIMARY KEY, actor_id text NOT NULL, action text NOT NULL, record_id bigint NOT NULL, created_at timestamptz DEFAULT now());
+COMMIT;

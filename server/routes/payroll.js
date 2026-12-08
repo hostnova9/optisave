@@ -1,0 +1,17 @@
+const r=require('express').Router(),db=require('../db');
+r.use((q,s,n)=>q.admin?.role==='super_admin'&&!q.admin.mustChangePassword&&process.env.PAYMENT_MODE==='test'?n():s.status(403).json({error:'Owner test access only'}));
+const bad=()=>{throw Object.assign(Error('Invalid payroll details'),{status:400})};
+const txt=(v,max=120)=>{if(typeof v!=='string'||!v.trim()||v.trim().length>max)bad();return v.trim()};
+const money=v=>{if(!/^\d{1,9}(\.\d{1,2})?$/.test(String(v)))bad();return Math.round(Number(v)*100)};
+const date=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v))||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v)bad();return v};
+const id=v=>{if(!/^\d{1,15}$/.test(String(v)))bad();return v};
+const wrap=fn=>async(q,s,n)=>{try{await fn(q,s)}catch(e){if(e.status===400||e.code==='23505')return s.status(e.code==='23505'?409:400).json({error:e.code==='23505'?'Payroll already exists for this employee and month':e.message});n(e)}};
+async function mutate(q,s,action,sql,args){const c=await db.pool.connect();try{await c.query('BEGIN');const row=(await c.query(sql,args)).rows[0];if(!row){await c.query('ROLLBACK');return s.status(409).json({error:'Record unavailable or action not permitted'});}await c.query('INSERT INTO corporate_payroll_audit(actor_id,action,record_id) VALUES($1,$2,$3)',[q.admin.sub,action,row.id]);await c.query('COMMIT');s.json({ok:true,id:row.id})}catch(e){await c.query('ROLLBACK');throw e}finally{c.release()}}
+r.get('/',wrap(async(q,s)=>{const out={};for(const [key,table] of Object.entries({employees:'corporate_employees',payroll:'corporate_payroll',expenses:'corporate_expenses',audit:'corporate_payroll_audit'}))out[key]=(await db.query(`SELECT * FROM ${table} ORDER BY id DESC LIMIT 200`)).rows;s.json(out)}));
+r.post('/employees',wrap(async(q,s)=>{const b=q.body,a=money(b.salary);if(!a)bad();await mutate(q,s,'employee_created','INSERT INTO corporate_employees(name,department,salary_kobo) VALUES($1,$2,$3) RETURNING id',[txt(b.name),txt(b.department),a])}));
+r.post('/employees/:id/status',wrap(async(q,s)=>{if(typeof q.body.active!=='boolean')bad();await mutate(q,s,'employee_status','UPDATE corporate_employees SET active=$2 WHERE id=$1 RETURNING id',[id(q.params.id),q.body.active])}));
+r.post('/runs',wrap(async(q,s)=>{const b=q.body,d=date(b.due_date),p=txt(b.period,7);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(p))bad();await mutate(q,s,'payroll_created',`INSERT INTO corporate_payroll(employee_id,employee_name,period,due_date,salary_kobo,allowance_kobo,deduction_kobo,net_kobo) SELECT id,name,$2,$3,salary_kobo,$4,$5,salary_kobo+$4-$5 FROM corporate_employees WHERE id=$1 AND active AND salary_kobo+$4 >= $5 RETURNING id`,[id(b.employee_id),p,d,money(b.allowance),money(b.deduction)])}));
+r.post('/runs/:id/approve',wrap(async(q,s)=>mutate(q,s,'payroll_approved',"UPDATE corporate_payroll SET status='approved',approved_at=now() WHERE id=$1 AND status='draft' RETURNING id",[id(q.params.id)])));
+r.post('/runs/:id/simulate',wrap(async(q,s)=>mutate(q,s,'payroll_simulated',"UPDATE corporate_payroll SET status='simulated',paid_at=now() WHERE id=$1 AND status='approved' AND due_date <= (now() AT TIME ZONE 'Africa/Lagos')::date RETURNING id",[id(q.params.id)])));
+r.post('/expenses',wrap(async(q,s)=>{const b=q.body,a=money(b.amount);if(!a)bad();await mutate(q,s,'expense_recorded','INSERT INTO corporate_expenses(description,category,amount_kobo,expense_date) VALUES($1,$2,$3,$4) RETURNING id',[txt(b.description,300),txt(b.category),a,date(b.expense_date)])}));
+module.exports=r;

@@ -36,6 +36,7 @@ async function deliverBroadcastEmails(broadcast,users){
 const sign=a=>jwt.sign({sub:String(a.id),email:a.email,role:a.role,scope:"admin",sv:Number(a.session_version||0)},process.env.JWT_SECRET,{expiresIn:process.env.ADMIN_JWT_EXPIRES_IN||"8h"});
 r.post("/login",require('../compliance-controls').loginLimit('admin'),async(req,res,next)=>{try{const {email,password}=req.body||{},q=await db.query("SELECT * FROM admins WHERE email=LOWER($1) LIMIT 1",[String(email||"").trim()]),a=q.rows[0];if(!a||!(await bcrypt.compare(String(password||""),a.password_hash)))return res.status(401).json({error:"Invalid admin email or password"});if(a.status!=="active")return res.status(403).json({error:"Admin account is disabled"});await db.query("UPDATE admins SET last_login_at=NOW() WHERE id=$1",[a.id]);res.json({token:sign(a),admin:{id:String(a.id),email:a.email,fullName:a.full_name,role:a.role,mustChangePassword:!!a.must_change_password}})}catch(e){next(e)}});
 r.use(auth);
+r.use("/payroll",require("./payroll"));
 r.get('/me',async(req,res)=>res.json({admin:{id:req.admin.sub,email:req.admin.email,full_name:req.admin.fullName,role:req.admin.role,must_change_password:req.admin.mustChangePassword}}));
 
 const allow=(...roles)=>(req,res,next)=>roles.includes(req.admin.role)?next():res.status(403).json({error:'This action requires a higher administrator permission'});
