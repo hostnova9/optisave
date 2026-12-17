@@ -1,0 +1,1 @@
+RC9.5: replaces AbortSignal.timeout with AbortController and timer; reports sanitized error category, stage and HTTP status. Existing development URL and AccessToken header retained pending live verification. No new database migration. Mock tests only; deploy and retest both buttons.
