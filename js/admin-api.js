@@ -28,6 +28,7 @@
   sendCompanyMail:(payload)=>request("/api/admin/mailer/send",{method:"POST",body:JSON.stringify(payload),timeoutMs:32000}),
   sendCompanyMailTest:(payload)=>request("/api/admin/mailer/test",{method:"POST",body:JSON.stringify(payload),timeoutMs:32000}),
   mailerContacts:()=>request("/api/admin/mailer/contacts"),saveMailerContact:(payload)=>request("/api/admin/mailer/contacts",{method:"POST",body:JSON.stringify(payload)}),updateMailerContact:(id,payload)=>request("/api/admin/mailer/contacts/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify(payload)}),saveMailerBrand:(payload)=>request("/api/admin/mailer/brand",{method:"PUT",body:JSON.stringify(payload)}),
+  vfdConfig:()=>request("/api/admin/vfd/config"),vfdTest:action=>request("/api/admin/vfd/test/"+encodeURIComponent(action),{method:"POST"}),
   fincraConfig:()=>request("/api/admin/fincra/config"),fincraLogs:(limit=80)=>request("/api/admin/fincra/logs?limit="+encodeURIComponent(limit)),fincraRun:(action,payload={})=>request("/api/admin/fincra/run/"+encodeURIComponent(action),{method:"POST",body:JSON.stringify(payload),timeoutMs:45000}),
   resetUser:(id)=>request("/api/admin/dev/reset-user/"+encodeURIComponent(id),{method:"POST",body:JSON.stringify({confirm:"RESET"})}),logout:()=>{sessionStorage.removeItem(K);location.replace("admin-login.html")}
  };
