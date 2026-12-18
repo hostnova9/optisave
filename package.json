@@ -1,6 +1,6 @@
 {
   "name": "optisave",
-  "version": "1.76.0-rc.9.6",
+  "version": "1.76.0-rc.9.7",
   "private": true,
   "scripts": {
     "build": "node scripts/build-public.js",
@@ -12,7 +12,8 @@
     "test:readiness": "node server/readiness-test.js",
     "test:pilot": "node server/payment-mode-test.js",
     "test:cloud": "node scripts/test-cloud.js",
-    "test:rc": "node scripts/test-lifecycle.js && npm run test:pilot && npm run test:readiness && npm run build"
+    "test:rc": "node scripts/test-lifecycle.js && npm run test:pilot && npm run test:readiness && npm run build",
+    "db:init:development": "node server/init-development.js"
   },
   "engines": {
     "node": ">=20"
