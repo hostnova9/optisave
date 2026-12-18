@@ -38,8 +38,9 @@ async function allowed(request,env){
 export default {
  async fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
-  if(path==='/__deployment')return json({service:'OptiSave cloud preview',mode:'test',version:'1.76.0-rc.9.6'});
+  if(path==='/__deployment')return json({service:'OptiSave cloud preview',mode:'test',version:'1.76.0-rc.9.7'});
   try{safeConfig(env)}catch{return json({error:'Cloud demo configuration pending'},503)}
+  if(env.OPTISAVE_DEV_ISOLATED!=='true'||!await allowed(request,env))return json({error:'Authorized development access only'},403);
   if(env.DEMO_ENABLED!=='true')return json({error:'Private demo is not enabled'},503);
   // Public demo uses application authentication. Keep existing webhook access policy.
   if((/^\/api\/webhooks(?:\/|$)/i.test(path))&&!await allowed(request,env))return json({error:'Authorized webhook access only'},403);
@@ -62,7 +63,7 @@ export default {
    try{
     await c.query('BEGIN');
     const {rows}=await c.query('SELECT pg_try_advisory_xact_lock(173006) AS acquired');
-    if(rows[0].acquired){await engine.repairSchedules();await engine.run();const state=(await db.query('SELECT last_error_count FROM financial_engine_state WHERE singleton=TRUE')).rows[0];if(Number(state?.last_error_count)>0)throw Error('Financial engine reported plan errors');}
+    if(rows[0].acquired){if(controller.cron==='10 4 * * *')await engine.repairSchedules();await engine.run();const state=(await db.query('SELECT last_error_count FROM financial_engine_state WHERE singleton=TRUE')).rows[0];if(Number(state?.last_error_count)>0)throw Error('Financial engine reported plan errors');}
     await c.query('COMMIT');
    }catch(err){await c.query('ROLLBACK').catch(()=>{});console.error('Financial scheduler failed',err.code||err.name);throw err}finally{c.release()}
   }).finally(async()=>{const now=new Date(controller.scheduledTime+3600000);if(now.getUTCHours()===5&&now.getUTCMinutes()>=10&&now.getUTCMinutes()<20){await db.withDatabase(()=>riskHistory.capture('scheduled',now.toISOString().slice(0,10))).catch(e=>console.error('Risk reconciliation failed',e.code||e.name));}});
