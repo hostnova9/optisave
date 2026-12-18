@@ -1,5 +1,5 @@
 {
-  "name": "optisave-development",
+  "name": "optisave",
   "main": "worker.mjs",
   "compatibility_date": "2026-11-17",
   "compatibility_flags": [
@@ -25,7 +25,6 @@
     "COMPANY_EMAIL_FROM": "OptiSave <support@myoptisave.site>",
     "BROADCAST_EMAIL_FROM": "OptiSave <support@myoptisave.site>",
     "COMPANY_EMAIL_REPLY_TO": "optisavesolution@gmail.com",
-    "OPTISAVE_DEV_ISOLATED": "true",
     "SCHEDULER_ENABLED": "false"
   },
   "triggers": {

@@ -38,10 +38,9 @@ async function allowed(request,env){
 export default {
  async fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
-  if(path==='/__deployment')return json({service:'OptiSave cloud preview',mode:'test',version:'1.76.0-rc.9.7'});
+  if(path==='/__deployment')return json({service:'OptiSave cloud preview',mode:'test',version:'1.76.0-rc.9.8'});
   try{safeConfig(env)}catch{return json({error:'Cloud demo configuration pending'},503)}
-  if(env.OPTISAVE_DEV_ISOLATED!=='true'||!await allowed(request,env))return json({error:'Authorized development access only'},403);
-  if(env.DEMO_ENABLED!=='true')return json({error:'Private demo is not enabled'},503);
+  if(env.DEMO_ENABLED!=='true')return json({error:'Test demo is not enabled'},503);
   // Public demo uses application authentication. Keep existing webhook access policy.
   if((/^\/api\/webhooks(?:\/|$)/i.test(path))&&!await allowed(request,env))return json({error:'Authorized webhook access only'},403);
   if(path.startsWith('/api/'))return harden(await http.fetch(request,env,ctx));
