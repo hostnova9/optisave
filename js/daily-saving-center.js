@@ -10,9 +10,12 @@ function baseCircleLimit(){return window.matchMedia('(max-width:520px)').matches
 document.addEventListener('DOMContentLoaded',async()=>{
  circleLimit=baseCircleLimit();
  $('circleMore')?.addEventListener('click',()=>{const base=baseCircleLimit();if(circleLimit>=scheduleRows.length){circleLimit=base}else circleLimit=Math.min(scheduleRows.length,circleLimit+base);renderCircles()});
- await refresh();setInterval(tick,1000);setInterval(refresh,30000);
+ await refresh();setInterval(tick,1000);setInterval(()=>{if(!document.hidden)refresh()},600000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 });
+let refreshing=false;
 async function refresh(){
+ if(refreshing)return;refreshing=true;try{
  if(typeof optisaveStateReady==='function')await optisaveStateReady();
  if(typeof refreshOptiSaveState==='function')await refreshOptiSaveState();
  const ps=(getPlans()||[]).filter(p=>p.type==='daily'&&String(p.status||'').toLowerCase()==='active');
@@ -21,6 +24,7 @@ async function refresh(){
  $('empty').hidden=true;$('content').hidden=false;
  try{const payload=await OptiSaveAPI.dailyEvents(plan.id);events=payload.events||[];scheduleRows=payload.schedule||[]}catch(e){console.warn('Daily events',e);events=[];scheduleRows=[]}
  render();
+ }finally{refreshing=false}
 }
 function render(){
  const saved=Number(plan.savedAmount||0),target=Number(plan.totalTarget||plan.totalAmount||0),paid=Number(plan.completedDays||0),duration=Math.max(1,Number(plan.duration||1)),defaults=Number(plan.defaultedDays||events.filter(e=>e.status==='defaulted').length||0),processed=Math.max(Number(plan.processedDays||0),paid+defaults),remaining=Math.max(0,duration-processed),pct=Math.min(100,Math.round(processed/duration*100));

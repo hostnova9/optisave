@@ -924,10 +924,10 @@
         // Keep the screen tied to PostgreSQL rather than an old browser snapshot.
         // Successful actions already refresh state immediately; this short visible-page
         // sync also picks up changes made by another tab/device without hammering the DB.
-        let dashboardSyncBusy = false;
+        let dashboardSyncBusy = false, lastDashboardSync = Date.now();
         async function syncDashboardState() {
-            if (dashboardSyncBusy || document.hidden || typeof refreshOptiSaveState !== "function") return;
-            dashboardSyncBusy = true;
+            if (dashboardSyncBusy || document.hidden || Date.now()-lastDashboardSync<60000 || typeof refreshOptiSaveState !== "function") return;
+            dashboardSyncBusy = true; lastDashboardSync=Date.now();
             try {
                 await refreshOptiSaveState();
                 refreshDashboard();
@@ -942,7 +942,7 @@
             // Render immediately whenever an API action commits and storage maps the new state.
             refreshDashboard();
         });
-        window.setInterval(syncDashboardState, 15000);
+        window.setInterval(syncDashboardState, 600000);
     });
 })();
 
